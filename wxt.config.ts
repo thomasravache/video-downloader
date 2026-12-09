@@ -94,12 +94,28 @@ export function suffixLocalNames(outDir: string): void {
   }
 }
 
+/** Modos do WXT que identificam um flavor (o Vite proíbe o modo "local"; usa-se `flavor-local`). */
+const MODE_FLAVORS: Readonly<Record<string, Flavor>> = {
+  public: 'public',
+  'flavor-local': 'local',
+};
+
 /**
  * O Vite proíbe o modo "local" (conflita com .env.local), então o flavor vem da variável FLAVOR
- * (definida pelos scripts do package.json); sem ela, o próprio modo do WXT é o flavor.
+ * (definida pelos scripts do package.json); sem ela, o próprio modo do WXT é o flavor. Se FLAVOR e
+ * um modo conhecido divergem, o build falha (SPEC-0007): nome e saída não podem contradizer o modo.
  */
 export function flavorFromEnv(mode: string): Flavor {
-  return resolveFlavor(process.env['FLAVOR'] ?? mode);
+  const env = process.env['FLAVOR'];
+  if (env === undefined) {
+    return resolveFlavor(mode);
+  }
+  const flavor = resolveFlavor(env);
+  const modeFlavor = MODE_FLAVORS[mode];
+  if (modeFlavor !== undefined && modeFlavor !== flavor) {
+    throw new Error(`FLAVOR inválido: FLAVOR=${env} diverge do modo "${mode}" (${modeFlavor})`);
+  }
+  return flavor;
 }
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
