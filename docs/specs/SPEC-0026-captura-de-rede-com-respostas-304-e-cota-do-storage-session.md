@@ -14,6 +14,7 @@ touches:
   - src/core/service.ts
   - entrypoints/background/index.ts
   - entrypoints/background/network.ts
+  - src/core/diagnostics.ts
   - tests/unit/**
   - tests/integration/**
   - e2e/**
@@ -40,7 +41,7 @@ Levantamento no código (2026-12-09):
 ## 3. Mudança Proposta
 1. `classifyMedia` aceita status 304 com as mesmas regras de extensão e Content-Type do 200; o tamanho mínimo só vale quando o tamanho é conhecido (como hoje).
 2. A lista e a revisão da aba são gravadas num único `storage.session.set` (atômico): nunca mais lista nova com revisão velha.
-3. Quando um `set` da rede falha, o `NetworkStore` apaga as chaves `vd:net:*`/`vd:netrev:*` de abas que não existem mais (lista das abas abertas pela porta), corta a lista da aba para metade do teto (`MAX_PER_TAB / 2`, saindo primeiro os `file` mais antigos) e tenta gravar uma vez mais. Se ainda falhar, registra `network.store_failed` com `{ tabId, reason, retried: true }` e incrementa o contador `network.store_failed` do diagnóstico.
+3. Quando um `set` da rede falha (em `add` ou `update`), o `NetworkStore` apaga as chaves `vd:net:*`/`vd:netrev:*` de abas que não existem mais (lista das abas abertas pela porta), corta a lista da aba para metade do teto (`MAX_PER_TAB / 2`, saindo primeiro os `file` mais antigos) e tenta gravar uma vez mais; toda gravação que muda a lista leva a revisão incrementada no mesmo `setMany` (sem `setMany`, a revisão é gravada antes da lista). Se ainda falhar, registra `network.store_failed` com `{ tabId, reason, retried: true }` e incrementa o contador `network.store_failed` do diagnóstico.
 4. `tabs.onReplaced` esquece a aba substituída (mesmo caminho do `tabs.onRemoved`).
 
 NÃO muda: o formato das entradas da lista, o teto de 50 por aba, a ordem de eviction da SPEC-0024 (D5), as chaves de `vd:jobs` e a regra de troca de documento (D7).
@@ -57,6 +58,8 @@ NÃO muda: o formato das entradas da lista, o teto de 50 por aba, a ordem de evi
 - **UT-01** — Dado `classifyMedia` com `GET` 304 para `.m3u8` sem Content-Type, `.mp4` sem Content-Type nem Content-Length e `.mp4` com `text/html`, então os resultados são `hls`, `file` e `null`; 204, 301, 403, 404 e 500 continuam descartados (o teste antigo passa a cobrir só esses).
 - **UT-02** — Dada uma porta cujo `set` grava as chaves recebidas numa só chamada, quando `add` acrescenta um candidato, então lista e revisão chegam no mesmo `set`; e com uma porta cujo `set` rejeita, nem a lista nem a revisão mudam.
 - **UT-03** — Dada uma porta cujo primeiro `set` rejeita com erro de cota e que tem chaves `vd:net:` de abas fechadas, quando `add` grava, então as chaves das abas fechadas são removidas, a lista da aba é cortada para 25 (manifestos ficam) e o segundo `set` grava; com o segundo `set` também rejeitando, o diagnóstico tem `network.store_failed` com `retried: true`, o contador sobe e nenhuma URL aparece.
+- **UT-04** — Dada uma URL já na lista e uma porta cujo primeiro `set` rejeita com erro de cota, quando `add` a observa de novo, então a nova tentativa grava a lista cortada e a revisão incrementada no mesmo `setMany`; e `update` de um candidato (com `hls` resolvido) sob o mesmo erro limpa órfãos, corta e tenta de novo, mantendo o candidato atualizado na lista.
+- **UT-05** — Dada uma porta sem `setMany`, quando `add` grava e só a escrita da lista falha, então a revisão já foi gravada antes (o popup só se atualiza de novo; nunca fica com lista nova e revisão velha); e o contador `network.store_failed` só sobe quando a falha vem depois da nova tentativa (erro de leitura registra o log sem contar).
 - **IT-01** — Background com `fakeBrowser`: `tabs.onReplaced(novo, antigo)` remove `vd:net:<antigo>` e `vd:netrev:<antigo>`; e uma resposta 304 de `.m3u8` na aba vira candidato e incrementa a revisão.
 - **E2E-01** — [jornada: baixar-hls] Página de fixture servida com `ETag`/`Cache-Control: no-cache` para o `.m3u8`; o usuário abre a página, recarrega (revalidação condicional) e abre o popup: o vídeo HLS aparece. Se o Chrome entregar 200 com `fromCache` em vez de 304, o teste passa antes da correção e o item 1 vira só robustez (registrado no Relatório de Entrega).
 
@@ -69,12 +72,13 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0026:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0026:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Correção**
-- [ ] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
-- [ ] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
+- [x] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
+- [ ] Emenda 2: Red UT-04 e UT-05; Green revisão na nova tentativa, `update` com recuperação, revisão antes da lista sem `setMany`, contador
 
 **Fase final: Integração, entrega e documentação**
 - [ ] Review independente (G4)
@@ -87,14 +91,17 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — fc66e21 | 2026-12-09 |
-| G1 Red | PENDING | | |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
-| G4 Review | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯) — 0dc1833 | 2026-12-09 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 517 ms); test exit 0 (Duration  91.62s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 249 ms); coverage exit 0 (================================================================================) — 6eb60aa | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 6eb60aa | 2026-12-09 |
+| G4 Review | FAIL | Reviewer independente: CHANGES_REQUESTED @ 6eb60aa — 1 major (retry de URL já vista grava lista cortada sem revisão), 3 minor; Emenda 2 | 2026-12-09 |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ 6eb60aa — 1 major (retry de URL já vista grava lista cortada sem revisão), 3 minor; Emenda 2 — c5afbb7
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
@@ -132,3 +139,5 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 (escopo) | 2026-12-09 | `touches` ganha `src/core/diagnostics.ts` (contador `network.store_failed` em `NetworkOutcome`). A porta do `storage.session` ganha `setMany` (gravação atômica) e `openTabIds` (abas abertas), opcionais. O harness de integração passa a ter um stub de `tabs.onReplaced`, que o `fakeBrowser` não implementa. No G1 o Chrome entregou 200 com `fromCache: true` na revalidação condicional (E2E-01 passa antes da correção), então o item 1 (304) é só robustez | descoberto no G1 pelo Test-writer | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
+| 2 | 2026-12-09 | Nova tentativa sempre grava a revisão junto com a lista mudada (também para URL já vista); limpeza + corte + nova tentativa valem para `update`; sem `setMany`, revisão antes da lista; contador `network.store_failed` só para falha depois da nova tentativa. Testes novos UT-04 e UT-05 | G4 (CHANGES_REQUESTED @ 6eb60aa): achado major (lista cortada sem revisão) e minors 2–4 do Reviewer | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
