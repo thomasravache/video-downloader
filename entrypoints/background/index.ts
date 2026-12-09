@@ -121,6 +121,12 @@ export default defineBackground(() => {
   });
 
   /**
+   * Aba de cada candidato entregue ao popup pelo `detect`: o `resolveHls` chega só com o id e a geração da
+   * aba precisa ser lida antes da resolução (SPEC-0025, Emenda v2).
+   */
+  const candidateTabs = new Map<string, number>();
+
+  /**
    * SPEC-0025 (I3, I4): o badge mostra os cartões do popup (`cardCount`), aplicado só se a aba não tiver
    * trocado de documento desde `generation` (lida antes de qualquer await de quem chama).
    */
@@ -182,13 +188,10 @@ export default defineBackground(() => {
     }
     try {
       webRequest.onBeforeRequest.addListener(
-        (details) => {
-          // Só o indicador (SPEC-0022, SPEC-0025): a lista de rede da aba fica até o
-          // `onResponseStarted` que troca o documento (SPEC-0024 D7). Sem aba (tabId < 0), nada a fazer.
-          if (details.tabId >= 0) {
-            void indicator.resetForTab(details.tabId);
-          }
-        },
+        // Registrado (SPEC-0010), mas sem efeito: a lista de rede e o indicador da aba só reiniciam no
+        // `onResponseStarted` que troca o documento (SPEC-0024 D7; SPEC-0025, Emenda v2). Uma navegação
+        // que não troca o documento (download, 204/205, cancelada) mantém badge e cartões.
+        () => undefined,
         { ...filter, types: ['main_frame'] },
       );
     } catch (error) {
@@ -197,6 +200,11 @@ export default defineBackground(() => {
   }
 
   browser.tabs.onRemoved.addListener((tabId) => {
+    for (const [id, owner] of candidateTabs) {
+      if (owner === tabId) {
+        candidateTabs.delete(id);
+      }
+    }
     service.onTabRemoved(tabId);
     void service.forgetNetwork(tabId);
     // A nova geração descarta as atualizações em andamento da aba fechada.
@@ -271,19 +279,32 @@ export default defineBackground(() => {
       return true;
     }
     // No Chrome o listener só mantém o canal aberto com `return true` + sendResponse assíncrono.
-    const detectTab =
-      typeof message === 'object' &&
-      message !== null &&
-      (message as { type?: unknown }).type === 'detect' &&
-      typeof (message as { tabId?: unknown }).tabId === 'number'
-        ? (message as { tabId: number }).tabId
-        : undefined;
-    // SPEC-0025 (I4): geração lida antes da detecção.
-    const generation = detectTab === undefined ? 0 : indicator.generationOf(detectTab);
+    const request = (typeof message === 'object' && message !== null ? message : {}) as {
+      type?: unknown;
+      tabId?: unknown;
+      candidateId?: unknown;
+    };
+    // SPEC-0025 (I4): aba e geração lidas antes da detecção ou da resolução do HLS.
+    const tabId =
+      request.type === 'detect' && typeof request.tabId === 'number'
+        ? request.tabId
+        : request.type === 'resolveHls' && typeof request.candidateId === 'string'
+          ? candidateTabs.get(request.candidateId)
+          : undefined;
+    const generation = tabId === undefined ? undefined : indicator.generationOf(tabId);
     void service.handle(message, sender).then((response) => {
       sendResponse(response);
-      if (detectTab !== undefined && response.ok && 'candidates' in response) {
-        void refreshIndicator(detectTab, generation);
+      if (tabId === undefined || !response.ok) {
+        return;
+      }
+      if ('candidates' in response) {
+        for (const candidate of response.candidates) {
+          candidateTabs.set(candidate.id, candidate.tabId);
+        }
+      }
+      // Detecção feita ou HLS resolvido: os cartões da aba podem ter mudado (Emenda v2).
+      if ('candidates' in response || 'hls' in response) {
+        void refreshIndicator(tabId, generation);
       }
     });
     return true;
