@@ -215,24 +215,24 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [x] CH-01 escrito com a tag `SPEC-0025:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Manifesto e estado padrão (I1, I2, I5)**
-- [ ] Red: UT-01, UT-02, UT-08, IT-01, IT-02 falhando pelo motivo certo
-- [ ] Green: `icons`, `action.default_icon` e `default_title` em `buildManifest`; `setDefault()` na carga do worker, em `onStartup` e em `onInstalled`; reaplicação em `tabs.onUpdated` com `status: 'complete'`
+- [x] Red: UT-01, UT-02, UT-08, IT-01, IT-02 falhando pelo motivo certo
+- [x] Green: `icons`, `action.default_icon` e `default_title` em `buildManifest`; `setDefault()` na carga do worker, em `onStartup` e em `onInstalled`; reaplicação em `tabs.onUpdated` com `status: 'complete'`
 
 **Fase 2: Contagem e geração (I3, I4)**
-- [ ] Red: UT-03, UT-04, UT-05, IT-03, IT-04, CT-01 falhando pelo motivo certo
-- [ ] Green: `service.cardCount`, geração por aba e serialização no indicador; todos os pontos de atualização usam `cardCount`
+- [x] Red: UT-03, UT-04, UT-05, IT-03, IT-04, CT-01 falhando pelo motivo certo
+- [x] Green: `service.cardCount`, geração por aba e serialização no indicador; todos os pontos de atualização usam `cardCount`
 
 **Fase 3: Diagnóstico e contraste (I6, I7)**
-- [ ] Red: UT-06, UT-07 falhando pelo motivo certo
-- [ ] Green: log `action.update_failed`; `BADGE_COLOR = #4F46E5`
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Red: UT-06, UT-07 falhando pelo motivo certo
+- [x] Green: log `action.update_failed`; `BADGE_COLOR = #4F46E5`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
 
 **Fase 4: Jornada E2E**
-- [ ] Red: E2E-01 (badge igual ao popup) falhando pelo motivo certo
-- [ ] Green: E2E-01 passando localmente nos dois flavors
+- [x] Red: E2E-01 (badge igual ao popup) falhando pelo motivo certo
+- [x] Green: E2E-01 passando localmente nos dois flavors
 
 **Fase final: Integração, entrega e documentação**
-- [ ] Review independente (G4)
+- [x] Review independente (G4)
 - [ ] Integração + CI verde (G5) e aprovação (H2)
 - [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
 - [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
@@ -245,7 +245,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G2 Green | PASS | build exit 0 (✔ Finished in 444 ms); test exit 0 (Duration  80.57s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 233 ms); coverage exit 0 (================================================================================) — 1237a84 | 2026-12-09 |
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 1237a84 | 2026-12-09 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 1237a84, 0 blocker/0 major; M1, M2 e m2 da 1ª rodada corrigidos (Emenda v2); 2 minors viram pendência — 1237a84 | 2026-12-09 |
-| G5 Integração & CI | PENDING | | |
+| G5 Integração & CI | PASS | build exit 0 (✔ Finished in 444 ms); test exit 0 (Duration  81.36s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  5.94s (tests 68%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (84 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)); security_scan exit 0 ([90m5:23PM[0m [32mINF[0m [1mno leaks found[0m) — a20e91e | 2026-12-09 |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |

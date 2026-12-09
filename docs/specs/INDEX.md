@@ -5,7 +5,7 @@
 ## Saúde
 
 - Validação (G0): **3 erro(s), 27 aviso(s)** — rode `spec_graph.py validate`
-- Specs: proposed 4, approved 1, implemented 20
+- Specs: proposed 4, in-progress 1, implemented 20
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
 ## Cobertura de Pilares
@@ -37,13 +37,13 @@ Perfil: **padrao**
 
 ## Plano de Execução
 
-**Em andamento:** —  
+**Em andamento:** SPEC-0025  
 **Paradas por impedimento:** —  
-**Próximo lote:** SPEC-0025
+**Próximo lote:** —
 
 | Onda | Spec | Título | Tier/Tam. | Status | Prontidão | Observação |
 |---|---|---|---|---|---|---|
-| 1 | SPEC-0025 | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full/S | approved | ✅ pronta |  |
+| 1 | SPEC-0025 | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full/S | in-progress | 🔄 em andamento |  |
 | 2 | SPEC-0007 | Endurecer seleção de flavor e tipar FLAVOR | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0025 |
 | 3 | SPEC-0026 | Captura de rede com respostas 304 e cota do storage.session | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo |
 | 4 | SPEC-0027 | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo; saiu da onda 3: touches vazio, não roda em paralelo |
@@ -71,7 +71,7 @@ flowchart LR
   end
   subgraph E0023["SPEC-0023 · Estabilizar detecção de vídeos e indicador da toolbar"]
     S0024["SPEC-0024<br/>Detecção estável entre contas e páginas…"]:::implemented
-    S0025["SPEC-0025<br/>Indicador da toolbar confiável: ícones …"]:::approved
+    S0025["SPEC-0025<br/>Indicador da toolbar confiável: ícones …"]:::inprogress
     S0026["SPEC-0026<br/>Captura de rede com respostas 304 e cot…"]:::proposed
   end
   S0002 --> S0007
@@ -111,7 +111,7 @@ flowchart LR
 | [SPEC-0022](SPEC-0022-rebranding-clipdrop-com-nova-ui-dark-e-indicador-dinamico-na.md) | Rebranding ClipDrop com nova UI dark e indicador dinamico na toolbar | full | feature | implemented | 2026-10-08 | — | — | — |
 | [SPEC-0023](SPEC-0023-estabilizar-deteccao-de-videos-e-indicador-da-toolbar.md) | Estabilizar detecção de vídeos e indicador da toolbar | epic | feature | approved | 2026-11-26 | — | — | — |
 | [SPEC-0024](SPEC-0024-deteccao-estavel-entre-contas-e-paginas-falha-parcial-re-det.md) | Detecção estável entre contas e páginas: falha parcial, re-detecção, rede e service worker | full | fix | implemented | 2026-11-26 | SPEC-0023 | — | — |
-| [SPEC-0025](SPEC-0025-indicador-da-toolbar-confiavel-icones-no-manifesto-estado-pa.md) | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full | fix | approved | 2026-11-26 | SPEC-0023 | SPEC-0024 | — |
+| [SPEC-0025](SPEC-0025-indicador-da-toolbar-confiavel-icones-no-manifesto-estado-pa.md) | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full | fix | in-progress | 2026-11-26 | SPEC-0023 | SPEC-0024 | — |
 | [SPEC-0026](SPEC-0026-captura-de-rede-com-respostas-304-e-cota-do-storage-session.md) | Captura de rede com respostas 304 e cota do storage.session | lite | fix | proposed | 2026-12-09 | SPEC-0023 | — | — |
 | [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | feature | proposed | 2026-12-09 | — | — | — |
 | [SPEC-0028](SPEC-0028-alinhar-o-visual-do-popup-ao-mockup-do-stitch.md) | Alinhar o visual do popup ao mockup do Stitch | full | feature | proposed | 2026-12-09 | — | — | — |
