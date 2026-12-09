@@ -17,7 +17,10 @@ export interface Counters {
   downloadsFailed: number;
 }
 
-/** SPEC-0026: `store_failed` conta as gravações da lista de rede que falharam mesmo após nova tentativa. */
+/**
+ * SPEC-0026: `store_failed` conta só as gravações da lista de rede que falharam depois da limpeza, do corte e
+ * da nova tentativa (`NetworkStoreWriteError`); erro de leitura do storage não entra no contador.
+ */
 export type NetworkOutcome = 'file' | 'hls' | 'dash' | 'discarded' | 'store_failed';
 
 export type HlsOutcome = 'resolved' | 'encrypted' | 'live' | 'failed';
@@ -34,7 +37,10 @@ export interface Diagnostics {
     fields?: Record<string, unknown>,
   ): LogEntry;
   count(providerId: string, counter: keyof Counters): void;
-  /** Contador local de respostas de rede por resultado (`file`/`hls`/`dash` ou `discarded`) — SPEC-0010. */
+  /**
+   * Contador local de respostas de rede por resultado (`file`/`hls`/`dash` ou `discarded`) — SPEC-0010;
+   * `store_failed` (SPEC-0026): gravação perdida depois da nova tentativa.
+   */
   countNetwork(outcome: NetworkOutcome): void;
   /** Contador local de playlists HLS por resultado (SPEC-0011). */
   countHls(outcome: HlsOutcome): void;

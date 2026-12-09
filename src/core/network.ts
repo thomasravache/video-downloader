@@ -286,12 +286,26 @@ export class NetworkStoreWriteError extends Error {
   }
 }
 
-/** D5: acima do teto saem primeiro os `file` mais antigos; manifestos só quando não sobra `file`. */
-function evict(entries: StoredEntry[], limit: number = MAX_PER_TAB): StoredEntry[] {
+/**
+ * D5: acima do teto saem primeiro os `file` mais antigos; manifestos só quando não sobra `file`.
+ * SPEC-0026: `keepId` (candidato recém-gravado ou atualizado) nunca sai.
+ */
+function evict(
+  entries: StoredEntry[],
+  limit: number = MAX_PER_TAB,
+  keepId?: string,
+): StoredEntry[] {
   const kept = [...entries];
+  const removable = (entry: StoredEntry): boolean => entry.candidate.id !== keepId;
   while (kept.length > limit) {
-    const oldestFile = kept.findLastIndex((entry) => entry.candidate.kind === 'file');
-    kept.splice(oldestFile < 0 ? kept.length - 1 : oldestFile, 1);
+    const oldestFile = kept.findLastIndex(
+      (entry) => entry.candidate.kind === 'file' && removable(entry),
+    );
+    const victim = oldestFile < 0 ? kept.findLastIndex(removable) : oldestFile;
+    if (victim < 0) {
+      break;
+    }
+    kept.splice(victim, 1);
   }
   return kept;
 }
@@ -333,11 +347,14 @@ export class NetworkStore {
       const next = evict([{ at: this.now(), candidate: stored }, ...kept]);
       // Reobservar a mesma URL (p.ex. as respostas 206 de um MP4 tocando) não muda a revisão.
       const revision = previous ? undefined : (await this.readRevision(tabId)) + 1;
-      await this.writeList(tabId, next, revision);
+      await this.writeList(tabId, next, revision, stored.id);
     });
   }
 
-  /** SPEC-0026: lista e revisão numa só gravação quando a porta tem `setMany`; senão, lista e depois revisão. */
+  /**
+   * SPEC-0026: lista e revisão numa só gravação quando a porta tem `setMany`; senão, uma chave por vez na
+   * ordem de `items` (a revisão vem antes da lista: nunca lista nova com revisão velha).
+   */
   private async put(items: Record<string, unknown>): Promise<void> {
     if (this.port.setMany) {
       await this.port.setMany(items);
@@ -349,20 +366,22 @@ export class NetworkStore {
   }
 
   /**
-   * SPEC-0026: grava lista (e revisão). Se falhar (p.ex. cota do `storage.session`), apaga as chaves de abas
-   * fechadas, corta a lista para `MAX_PER_TAB / 2` (D5) e tenta uma vez mais; falhando de novo, lança
-   * `NetworkStoreWriteError`.
+   * SPEC-0026: grava a lista (e a revisão, quando `revision` é dada). Se falhar (p.ex. cota do
+   * `storage.session`), apaga as chaves de abas fechadas, corta a lista para `MAX_PER_TAB / 2` (D5, sem tirar
+   * `keepId`) e tenta uma vez mais, sempre com a revisão incrementada (o corte muda a lista); falhando de
+   * novo, lança `NetworkStoreWriteError`.
    */
   private async writeList(
     tabId: number,
     entries: StoredEntry[],
     revision: number | undefined,
+    keepId: string,
   ): Promise<void> {
-    const items = (list: StoredEntry[]): Record<string, unknown> => ({
+    const items = (list: StoredEntry[], rev: number | undefined): Record<string, unknown> => ({
+      ...(rev !== undefined && { [revisionKeyOf(tabId)]: rev }),
       [keyOf(tabId)]: list,
-      ...(revision !== undefined && { [revisionKeyOf(tabId)]: revision }),
     });
-    const written = await this.put(items(entries)).then(
+    const written = await this.put(items(entries, revision)).then(
       () => true,
       () => false,
     );
@@ -371,7 +390,8 @@ export class NetworkStore {
     }
     await this.dropClosedTabs(tabId).catch(() => undefined);
     try {
-      await this.put(items(evict(entries, MAX_PER_TAB / 2)));
+      const retryRevision = revision ?? (await this.readRevision(tabId)) + 1;
+      await this.put(items(evict(entries, MAX_PER_TAB / 2, keepId), retryRevision));
     } catch (error) {
       throw new NetworkStoreWriteError(error);
     }
@@ -411,7 +431,7 @@ export class NetworkStore {
       const current = entries[at];
       if (current) {
         entries[at] = { at: current.at, candidate };
-        await this.port.set(keyOf(tabId), entries);
+        await this.writeList(tabId, entries, undefined, candidate.id);
       }
     });
   }
