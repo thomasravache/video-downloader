@@ -206,7 +206,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 11. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0025:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0025:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Manifesto e estado padrão (I1, I2, I5)**
 - [ ] Red: UT-01, UT-02, UT-08, IT-01, IT-02 falhando pelo motivo certo
@@ -235,7 +235,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 0f94085 | 2026-11-26 |
-| G1 Red | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯) — 4281f0a | 2026-12-09 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
@@ -280,3 +280,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 15. Emendas
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 (escopo) | 2026-12-09 | Os testes SPEC-0022:UT-01..UT-03 (`tests/unit/action-indicator.test.ts`) passam a refletir o contrato da seção 6: cor `#4F46E5` (I7), `updateForTab` com geração e o fim de `clearForTab` (substituído por `resetForTab`). O serviço citado como `createDetectService` é o `createService` de `src/core/service.ts`; `cardCount` entra na interface `Service`. Contrato da seção 6 inalterado (`contract_version` 1) | descoberto no G1 pelo Test-writer: os testes antigos fixam o comportamento que a spec corrige | SPEC-0022 (UT-01..UT-03, CT-01) | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
