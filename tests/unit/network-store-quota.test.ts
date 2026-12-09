@@ -13,9 +13,16 @@
  *   - se ainda falhar, `service.onNetworkResponse` registra `network.store_failed` com
  *     `{ tabId, reason, retried: true }` e o contador `network.store_failed` (entrada `counters`, campo
  *     `network`) sobe; nenhuma URL no registro (ADR-0009).
+ *
+ * Emenda 2 (SPEC-0026:UT-04, UT-05):
+ *   - a nova tentativa sempre grava a revisão incrementada junto com a lista (também quando a URL já estava
+ *     na lista: o corte muda a lista); limpeza + corte + nova tentativa valem também para `update`;
+ *   - sem `setMany`, a revisão é gravada antes da lista;
+ *   - o contador `network.store_failed` só sobe na falha depois da nova tentativa (erro de leitura só loga).
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { LogEntry, VideoCandidate } from '../../src/core/contracts';
+import type { HlsInfo } from '../../src/core/hls';
 import { createDiagnostics } from '../../src/core/diagnostics';
 import { MAX_PER_TAB, NetworkStore } from '../../src/core/network';
 import type { SessionStoragePort } from '../../src/core/network';
@@ -240,5 +247,168 @@ describe('NetworkStore: reação ao erro de cota', () => {
     expect((counters?.['network'] as Record<string, unknown> | undefined)?.['store_failed']).toBe(
       1,
     );
+  });
+});
+
+/** Serviço real sobre `port`, com o diagnóstico real. */
+function serviceOver(port: SessionStoragePort) {
+  const diagnostics = createDiagnostics();
+  const service = createService({
+    extensionId: SELF,
+    providers: [generic],
+    scripting: { collectVideos: vi.fn() },
+    downloads: { download: vi.fn().mockResolvedValue(1) },
+    tabs: { getUrl: () => Promise.resolve('https://site.example.test/aula') },
+    permissions: {
+      contains: () => Promise.resolve(false),
+      request: () => Promise.resolve(false),
+    },
+    diagnostics,
+    network: new NetworkStore(port),
+  });
+  return { service, diagnostics };
+}
+
+const storeFailedCount = (entries: LogEntry[]): unknown =>
+  (
+    entries.find((e) => e.event === 'counters')?.['network'] as Record<string, unknown> | undefined
+  )?.['store_failed'];
+
+const RESOLVED: HlsInfo = {
+  type: 'media',
+  variants: [],
+  encrypted: false,
+  live: false,
+  fmp4: true,
+};
+
+describe('NetworkStore: nova tentativa sempre com a revisão (Emenda 2)', () => {
+  it('SPEC-0026:UT-04 URL já na lista e primeiro set rejeitado por cota: a nova tentativa grava a lista cortada e a revisão incrementada no mesmo setMany', async () => {
+    const { port, state, store, writes } = await crowdedPort();
+    const revisionBefore = await store.revision(1);
+    let failures = 1;
+    state.reject = () => failures-- > 0;
+    writes.length = 0;
+
+    await expect(store.add(1, candidate(1, fileUrl(47)))).resolves.toBeUndefined();
+
+    expect(writes.map((w) => w.keys)).toEqual([['vd:net:1', 'vd:netrev:1']]);
+    expect(await store.revision(1)).toBe(revisionBefore + 1);
+    const after = urlsOf(await store.forTab(1));
+    expect(after).toHaveLength(MAX_PER_TAB / 2);
+    expect(after[0]).toBe(fileUrl(47));
+    expect([...port.data.keys()]).not.toContain('vd:net:7');
+  });
+
+  it('SPEC-0026:UT-04 update de um candidato com hls resolvido sob erro de cota: limpa órfãos, corta, tenta de novo (com a revisão) e mantém o candidato atualizado', async () => {
+    const { port, state, store, writes } = await crowdedPort();
+    const revisionBefore = await store.revision(1);
+    const manifest = (await store.forTab(1)).find((c) => c.mediaUrl === MANIFEST);
+    expect(manifest).toBeDefined();
+    let failures = 1;
+    state.reject = () => failures-- > 0;
+    writes.length = 0;
+
+    const updated: VideoCandidate = { ...(manifest as VideoCandidate), hls: RESOLVED };
+
+    await expect(store.update(1, updated)).resolves.toBeUndefined();
+
+    const keys = [...port.data.keys()];
+    expect(keys).not.toContain('vd:net:7');
+    expect(keys).not.toContain('vd:netrev:7');
+    expect(keys).not.toContain('vd:net:8');
+    expect(keys).not.toContain('vd:netrev:8');
+    const after = await store.forTab(1);
+    expect(after).toHaveLength(MAX_PER_TAB / 2);
+    expect(after.find((c) => c.mediaUrl === MANIFEST)?.hls).toEqual(RESOLVED);
+    expect(after.some((c) => c.mediaUrl === MANIFEST_B)).toBe(true);
+    expect(writes.map((w) => w.keys)).toEqual([['vd:net:1', 'vd:netrev:1']]);
+    expect(await store.revision(1)).toBe(revisionBefore + 1);
+  });
+});
+
+/** Porta só com `set` (sem `setMany`), registrando a ordem das chaves gravadas. */
+function plainPort() {
+  const base = memoryPort();
+  const order: string[] = [];
+  const state = { reject: (_key: string): boolean => false };
+  const port: SessionStoragePort & { data: Map<string, unknown> } = {
+    ...base,
+    set: (key, value) => {
+      if (state.reject(key)) {
+        return Promise.reject(quotaError());
+      }
+      order.push(key);
+      return base.set(key, value);
+    },
+    openTabIds: () => Promise.resolve([1]),
+  };
+  return { port, order, state };
+}
+
+describe('NetworkStore sem setMany e contador de falhas (Emenda 2)', () => {
+  it('SPEC-0026:UT-05 sem setMany, add grava a revisão antes da lista', async () => {
+    const { port, order } = plainPort();
+    const store = newStore(port);
+
+    await store.add(1, candidate(1, fileUrl(1)));
+
+    expect(order).toEqual(['vd:netrev:1', 'vd:net:1']);
+  });
+
+  it('SPEC-0026:UT-05 sem setMany e só a escrita da lista falhando: a revisão já subiu (nunca lista nova com revisão velha)', async () => {
+    const { port, state } = plainPort();
+    const store = newStore(port);
+    await store.add(1, candidate(1, fileUrl(1)));
+    const listBefore = urlsOf(await store.forTab(1));
+    const revisionBefore = await store.revision(1);
+    state.reject = (key) => key === 'vd:net:1';
+
+    await store.add(1, candidate(1, fileUrl(2))).catch(() => undefined);
+
+    expect(urlsOf(await store.forTab(1))).toEqual(listBefore);
+    expect(await store.revision(1)).toBeGreaterThan(revisionBefore);
+  });
+
+  it('SPEC-0026:UT-05 erro de leitura do storage: o diagnóstico registra network.store_failed sem retried e o contador não sobe', async () => {
+    const base = memoryPort();
+    const port: SessionStoragePort = {
+      ...base,
+      get: () => Promise.reject(new Error('storage read failed')),
+    };
+    const { service, diagnostics } = serviceOver(port);
+
+    const stored = await service.onNetworkResponse(
+      response({
+        url: 'https://cdn.example.test/hls/master.m3u8',
+        tabId: 1,
+        contentType: HLS_TYPE,
+        contentLength: 700,
+      }),
+    );
+
+    expect(stored).toEqual([]);
+    const entries = diagnostics.snapshot();
+    const failed = entries.filter((e) => e.event === 'network.store_failed');
+    expect(failed).toHaveLength(1);
+    expect(failed[0]?.['retried']).toBeUndefined();
+    expect(storeFailedCount(entries)).toBeUndefined();
+  });
+
+  it('SPEC-0026:UT-05 (guarda: passa antes desta emenda) falha depois da nova tentativa: o contador sobe uma vez por gravação perdida', async () => {
+    const { port, state } = await crowdedPort();
+    state.reject = () => true;
+    const { service, diagnostics } = serviceOver(port);
+
+    await service.onNetworkResponse(
+      response({
+        url: 'https://cdn.example.test/hls/outro/master.m3u8',
+        tabId: 1,
+        contentType: HLS_TYPE,
+        contentLength: 700,
+      }),
+    );
+
+    expect(storeFailedCount(diagnostics.snapshot())).toBe(1);
   });
 });
