@@ -1,4 +1,4 @@
-import { candidateId, createCandidateStore } from './candidates';
+import { candidateId, createCandidateStore, groupCandidates } from './candidates';
 import type { CandidateStore } from './candidates';
 import type {
   DetectResponse,
@@ -93,6 +93,11 @@ export interface Service {
   clearNetwork(tabId: number): Promise<void>;
   /** Aba fechada: descarta a lista de rede e a revisão da aba (SPEC-0024). */
   forgetNetwork(tabId: number): Promise<void>;
+  /**
+   * SPEC-0025: número de cartões que o popup mostraria para a aba: rede + último DOM, combinados e
+   * agrupados como no detect (`mergeCandidates` -> `hideRedundantCandidates` -> `groupCandidates`).
+   */
+  cardCount(tabId: number): Promise<number>;
   /** Mensagem `{target:'background'}` do offscreen (SPEC-0012); `false` quando ignorada. */
   onOffscreenMessage(message: unknown, sender: { id?: string; url?: string }): Promise<boolean>;
   /** `downloads.onChanged` (SPEC-0012): conclui ou falha o job em `saving`. */
@@ -130,6 +135,16 @@ export function createService(deps: ServiceDeps): Service {
   const store = deps.store ?? createCandidateStore();
   /** candidateId -> correlationId da detecção que o produziu (atravessa detect -> download). */
   const correlations = new Map<string, string>();
+  /** Último resultado de DOM de cada aba (do `detect`), só em memória: base do `cardCount` (SPEC-0025). */
+  const lastDom = new Map<number, VideoCandidate[]>();
+  /** Trocas de documento (e fechamento) de cada aba: um `detect` só guarda o DOM se nada mudou durante ele. */
+  const documents = new Map<number, number>();
+  const documentOf = (tabId: number): number => documents.get(tabId) ?? 0;
+  /** O DOM visto pertence ao documento que está sendo trocado (SPEC-0024 D7) ou à aba fechada. */
+  function dropDom(tabId: number): void {
+    lastDom.delete(tabId);
+    documents.set(tabId, documentOf(tabId) + 1);
+  }
   const jobs: JobManager | undefined =
     deps.jobStore && deps.offscreen
       ? createJobManager({
@@ -165,6 +180,7 @@ export function createService(deps: ServiceDeps): Service {
   }
 
   async function detect(tabId: number, correlationId: string): Promise<DetectResponse> {
+    const startedOn = documentOf(tabId);
     const pageUrl = (await deps.tabs.getUrl(tabId).catch(() => undefined)) ?? '';
     diagnostics.log('info', 'detect.start', correlationId, { tabId, pageUrl });
 
@@ -208,6 +224,9 @@ export function createService(deps: ServiceDeps): Service {
           reason: reasonOf(error),
         });
       }
+    }
+    if (documentOf(tabId) === startedOn) {
+      lastDom.set(tabId, [...found.values()]);
     }
 
     const networkCandidates = await (deps.network?.forTab(tabId) ?? Promise.resolve([])).catch(
@@ -748,6 +767,14 @@ export function createService(deps: ServiceDeps): Service {
       }),
     };
     store.update(resolved);
+    // A contagem de cartões (SPEC-0025) agrupa pelo candidato resolvido, também quando ele veio do DOM.
+    const dom = lastDom.get(candidate.tabId);
+    if (dom?.some((c) => c.id === resolved.id)) {
+      lastDom.set(
+        candidate.tabId,
+        dom.map((c) => (c.id === resolved.id ? resolved : c)),
+      );
+    }
     try {
       await deps.network?.update(candidate.tabId, resolved);
     } catch (error) {
@@ -914,6 +941,7 @@ export function createService(deps: ServiceDeps): Service {
       return stored;
     },
     async clearNetwork(tabId) {
+      dropDom(tabId);
       try {
         await deps.network?.clear(tabId);
       } catch (error) {
@@ -924,6 +952,7 @@ export function createService(deps: ServiceDeps): Service {
       }
     },
     async forgetNetwork(tabId) {
+      dropDom(tabId);
       try {
         await deps.network?.forget(tabId);
       } catch (error) {
@@ -933,7 +962,14 @@ export function createService(deps: ServiceDeps): Service {
         });
       }
     },
+    async cardCount(tabId) {
+      const network = await (deps.network?.forTab(tabId) ?? Promise.resolve([])).catch(
+        (): VideoCandidate[] => [],
+      );
+      return groupCandidates(mergeCandidates(lastDom.get(tabId) ?? [], network)).length;
+    },
     onTabRemoved(tabId) {
+      dropDom(tabId);
       for (const candidate of store.forTab(tabId)) {
         correlations.delete(candidate.id);
       }
