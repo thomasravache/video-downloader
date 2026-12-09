@@ -74,8 +74,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase 1: Correção**
 - [x] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
-- [ ] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
 
 **Fase final: Integração, entrega e documentação**
 - [ ] Review independente (G4)
@@ -89,8 +89,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — fc66e21 | 2026-12-09 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯) — 0dc1833 | 2026-12-09 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G2 Green | PASS | build exit 0 (✔ Finished in 517 ms); test exit 0 (Duration  91.62s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 249 ms); coverage exit 0 (================================================================================) — 6eb60aa | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 6eb60aa | 2026-12-09 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
