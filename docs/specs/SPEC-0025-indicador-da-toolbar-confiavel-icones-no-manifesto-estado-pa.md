@@ -9,7 +9,7 @@ created: 2026-11-26
 parent: SPEC-0023
 depends_on: [SPEC-0024]
 consumes_contract: []
-contract_version: 1
+contract_version: 2
 touches:
   - wxt.config.ts
   - public/icon/**
@@ -133,7 +133,7 @@ cardCount(tabId: number): Promise<number>;
 }
 ```
 
-**Ligação no background:** carga do worker, `onStartup` e `onInstalled` → `setDefault()`. Navegação que troca o documento (SPEC-0024) → `resetForTab`. Candidato novo na rede, `detect`, troca de aba e `tabs.onUpdated` com `status: 'complete'` → `updateForTab(tabId, await service.cardCount(tabId), geração lida antes do await)`. `tabs.onRemoved` → descarta o estado da aba.
+**Ligação no background:** carga do worker, `onStartup` e `onInstalled` → `setDefault()`. Navegação que troca o documento (SPEC-0024: `onResponseStarted` + `replacesDocument`) → `resetForTab`; `onBeforeRequest` de `main_frame` não mexe no indicador (Emenda v2). Candidato novo na rede, `detect`, `resolveHls` concluído (Emenda v2), troca de aba e `tabs.onUpdated` com `status: 'complete'` → `updateForTab(tabId, await service.cardCount(tabId), geração lida antes do await)`. `tabs.onRemoved` → descarta o estado da aba.
 
 **Design:** N/A — usa os ícones e as cores atuais (só a cor do badge escurece).
 
@@ -155,6 +155,9 @@ cardCount(tabId: number): Promise<number>;
 | Aba fechada | `setIcon` lança "No tab with id" | sem log, sem exceção | UT-06, CH-01 |
 | Contraste do badge | `BADGE_COLOR` vs `BADGE_TEXT_COLOR` | razão ≥ 4,5:1 | UT-07 |
 | Popup e badge batem | página de fixture com 1 vídeo direto | o badge mostra o mesmo número de cartões do popup | E2E-01 |
+| Navegação que não troca o documento | `main_frame` 204/205, `Content-Disposition: attachment` ou só `onBeforeRequest` | badge mantido (geração não muda) | IT-05 |
+| HLS resolvido depois | rede com master não resolvido + playlist de variante (badge "2"); `resolveHls` agrupa a variante no master | badge passa a "1", igual ao popup | IT-06 |
+| DOM da página anterior | navegação que troca o documento durante um `detect` | o resultado de DOM antigo não entra na contagem da página nova | UT-09 |
 
 ## 7. Artefato B — Plano de Testes (TDD)
 
@@ -170,12 +173,15 @@ cardCount(tabId: number): Promise<number>;
 - **UT-06** — Dado `setIcon` que lança `Error('boom')`, então o diagnóstico recebe `action.update_failed` com `{ tabId, reason: 'Error' }` e nenhuma URL; e com "No tab with id: 7", nada é registrado.
 - **UT-07** — Dadas `BADGE_COLOR` e `BADGE_TEXT_COLOR`, quando se calcula a razão de contraste WCAG, então ela é ≥ 4,5.
 - **UT-08** — Dado `buildManifest(flavor)`, então `action.default_title` é `__MSG_extName__` nos dois flavors.
+- **UT-09** — Dado um `detect` em andamento cuja aba sofre `clearNetwork` (troca de documento) antes do fim da coleta, quando a coleta termina, então o resultado de DOM não é guardado e `cardCount` da aba devolve 0.
 
 ### 7.3 Testes de Integração
 - **IT-01** — `pnpm build` (fixture `build-artifacts`): os dois manifestos de `.output/` têm `icons`, `action.default_icon` e `default_title = __MSG_extName__`; todo PNG citado existe; `_locales/*/messages.json` do local termina em " (local)".
 - **IT-02** — Background com `fakeBrowser`: na carga, `setDefault` é chamado; `tabs.onUpdated` com `status: 'complete'` para uma aba com candidatos reaplica o ícone ativo e o badge.
 - **IT-03** — `detect` com 1 vídeo só do DOM põe o badge em "1"; um `tabs.onActivated` para outra aba e a volta mantêm "1".
 - **IT-04** — Uma resposta de rede da página anterior que termina depois da navegação (o `tabs.get` resolve depois da limpeza) não altera o badge da página nova.
+- **IT-05** — Com badge "1" numa aba, `onBeforeRequest` de `main_frame` sem resposta, `onResponseStarted` de `main_frame` 204 e 200 com `Content-Disposition: attachment` mantêm o badge "1" e a geração; 200 `text/html` apaga o badge.
+- **IT-06** — A rede da aba tem um master HLS não resolvido e uma playlist de variante (badge "2"); depois de `resolveHls` do master, o badge passa a "1", o mesmo número de cartões que o popup mostra.
 
 ### 7.4 Testes de Contrato
 - **CT-01** — `createActionIndicator` cumpre o contrato da seção 6 (`setDefault`, `updateForTab` com geração, `resetForTab`, `generationOf`) com um `ActionPort` no formato do Chrome; atualiza `tests/unit/action-contract.test.ts` da SPEC-0022.
@@ -281,3 +287,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
 | 1 (escopo) | 2026-12-09 | Os testes SPEC-0022:UT-01..UT-03 (`tests/unit/action-indicator.test.ts`) passam a refletir o contrato da seção 6: cor `#4F46E5` (I7), `updateForTab` com geração e o fim de `clearForTab` (substituído por `resetForTab`). O serviço citado como `createDetectService` é o `createService` de `src/core/service.ts`; `cardCount` entra na interface `Service`. Contrato da seção 6 inalterado (`contract_version` 1) | descoberto no G1 pelo Test-writer: os testes antigos fixam o comportamento que a spec corrige | SPEC-0022 (UT-01..UT-03, CT-01) | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
+| 2 | 2026-12-09 | Ligação do indicador: `onBeforeRequest` de `main_frame` deixa de reiniciar a aba (só a troca de documento da SPEC-0024 reinicia); `resolveHls` concluído atualiza o badge e o último DOM da aba com o candidato resolvido; o resultado de DOM só é guardado se a aba não trocou de documento durante o `detect`. SPEC-0022:IT-02 passa a navegar por `onResponseStarted` 200 `text/html`. Testes novos UT-09, IT-05 e IT-06 | G4 (CHANGES_REQUESTED @ ae01296): achados M1, M2 e m2 do Reviewer — o badge divergia do popup em navegação sem troca de documento e em HLS resolvido depois | SPEC-0022 (IT-02) | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
