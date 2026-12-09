@@ -55,7 +55,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [x] Red: UT-01 e IT-01 com a tag `SPEC-0007:<ID>`, falhando pelo motivo certo
 - [x] Green: `flavorFromEnv` lança `FLAVOR inválido` na divergência; `src/env.d.ts` tipa `ImportMetaEnv.FLAVOR`
 - [x] Validar: build + suíte completa + arquitetura (G2/G3)
-- [ ] Emenda 1: Red UT-02; Green alias do Vitest e `outDirTemplate` com o flavor resolvido
+- [x] Emenda 1: Red UT-02; Green alias do Vitest e `outDirTemplate` com o flavor resolvido
 
 **Fase final: Integração, entrega e documentação**
 - [ ] Review independente (G4)
@@ -69,8 +69,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — b3992e6 | 2026-10-02 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯) — 1916aa3 | 2026-12-09 |
-| G2 Green | PASS | build exit 0 (✔ Finished in 446 ms); test exit 0 (Duration  91.67s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 249 ms); coverage exit 0 (================================================================================) — c6e04af | 2026-12-09 |
-| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (67 modules, 146 dependencies cruised)) — c6e04af | 2026-12-09 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 487 ms); test exit 0 (Duration  99.76s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 281 ms); coverage exit 0 (================================================================================) — 7fa14e5 | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (67 modules, 146 dependencies cruised)) — 7fa14e5 | 2026-12-09 |
 | G4 Review | FAIL | Reviewer independente: CHANGES_REQUESTED @ c6e04af — 1 major (alias do Vitest com modo 'public' fixo quebra com FLAVOR=local), 2 minor; Emenda 1 | 2026-12-09 |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
