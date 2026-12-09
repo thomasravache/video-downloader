@@ -137,6 +137,14 @@ export function createService(deps: ServiceDeps): Service {
   const correlations = new Map<string, string>();
   /** Último resultado de DOM de cada aba (do `detect`), só em memória: base do `cardCount` (SPEC-0025). */
   const lastDom = new Map<number, VideoCandidate[]>();
+  /** Trocas de documento (e fechamento) de cada aba: um `detect` só guarda o DOM se nada mudou durante ele. */
+  const documents = new Map<number, number>();
+  const documentOf = (tabId: number): number => documents.get(tabId) ?? 0;
+  /** O DOM visto pertence ao documento que está sendo trocado (SPEC-0024 D7) ou à aba fechada. */
+  function dropDom(tabId: number): void {
+    lastDom.delete(tabId);
+    documents.set(tabId, documentOf(tabId) + 1);
+  }
   const jobs: JobManager | undefined =
     deps.jobStore && deps.offscreen
       ? createJobManager({
@@ -172,6 +180,7 @@ export function createService(deps: ServiceDeps): Service {
   }
 
   async function detect(tabId: number, correlationId: string): Promise<DetectResponse> {
+    const startedOn = documentOf(tabId);
     const pageUrl = (await deps.tabs.getUrl(tabId).catch(() => undefined)) ?? '';
     diagnostics.log('info', 'detect.start', correlationId, { tabId, pageUrl });
 
@@ -216,7 +225,9 @@ export function createService(deps: ServiceDeps): Service {
         });
       }
     }
-    lastDom.set(tabId, [...found.values()]);
+    if (documentOf(tabId) === startedOn) {
+      lastDom.set(tabId, [...found.values()]);
+    }
 
     const networkCandidates = await (deps.network?.forTab(tabId) ?? Promise.resolve([])).catch(
       (error: unknown) => {
@@ -756,6 +767,14 @@ export function createService(deps: ServiceDeps): Service {
       }),
     };
     store.update(resolved);
+    // A contagem de cartões (SPEC-0025) agrupa pelo candidato resolvido, também quando ele veio do DOM.
+    const dom = lastDom.get(candidate.tabId);
+    if (dom?.some((c) => c.id === resolved.id)) {
+      lastDom.set(
+        candidate.tabId,
+        dom.map((c) => (c.id === resolved.id ? resolved : c)),
+      );
+    }
     try {
       await deps.network?.update(candidate.tabId, resolved);
     } catch (error) {
@@ -922,8 +941,7 @@ export function createService(deps: ServiceDeps): Service {
       return stored;
     },
     async clearNetwork(tabId) {
-      // O DOM visto pertence ao documento que está sendo trocado (SPEC-0024 D7).
-      lastDom.delete(tabId);
+      dropDom(tabId);
       try {
         await deps.network?.clear(tabId);
       } catch (error) {
@@ -934,7 +952,7 @@ export function createService(deps: ServiceDeps): Service {
       }
     },
     async forgetNetwork(tabId) {
-      lastDom.delete(tabId);
+      dropDom(tabId);
       try {
         await deps.network?.forget(tabId);
       } catch (error) {
@@ -951,7 +969,7 @@ export function createService(deps: ServiceDeps): Service {
       return groupCandidates(mergeCandidates(lastDom.get(tabId) ?? [], network)).length;
     },
     onTabRemoved(tabId) {
-      lastDom.delete(tabId);
+      dropDom(tabId);
       for (const candidate of store.forTab(tabId)) {
         correlations.delete(candidate.id);
       }
