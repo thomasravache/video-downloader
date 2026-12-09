@@ -4,7 +4,7 @@ title: "Detecção estável entre contas e páginas: falha parcial, re-detecçã
 tier: full
 type: fix
 user_facing: true
-status: in-progress
+status: implemented
 created: 2026-11-26
 parent: SPEC-0023
 depends_on: []
@@ -290,7 +290,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 297 ms); test exit 0 (Duration  61.13s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (at least ~596ms faster with isolate: false — reuses workers across files instead of one pe); test_e2e exit 0 (82 passed (2.0m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 145 dependencies cruised)); security_scan exit 0 ([90m10:15AM[0m [32mINF[0m [1mno leaks found[0m) — fa50d5e | 2026-11-27 |
 | H2 Integração aprovada | PASS | política auto-on-green (aprovada por thomas em 2026-10-02); G5 PASS | 2026-12-09 |
 | G6 Deploy | PASS | smoke_test exit 0 (82 passed (1.5m)) — bc48859 | 2026-12-09 |
-| G7 Pronto & Docs | PENDING | | |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — 87c4223 | 2026-12-09 |
 
 ### Histórico de reprovações
 - G2 FAIL 2026-11-27 — build exit 0 (✔ Finished in 313 ms); test exit 1 (⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯); lint exit 0 (✔ Finished in 174 ms); coverage exit 1 (⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯) — 5d4e22d
