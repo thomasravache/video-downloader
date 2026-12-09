@@ -4,7 +4,7 @@ title: "Indicador da toolbar confiável: ícones no manifesto, estado padrão e 
 tier: full
 type: fix
 user_facing: true
-status: approved
+status: in-progress
 created: 2026-11-26
 parent: SPEC-0023
 depends_on: [SPEC-0024]
