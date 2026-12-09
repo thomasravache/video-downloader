@@ -14,6 +14,7 @@ touches:
   - src/core/service.ts
   - entrypoints/background/index.ts
   - entrypoints/background/network.ts
+  - src/core/diagnostics.ts
   - tests/unit/**
   - tests/integration/**
   - e2e/**
@@ -69,10 +70,10 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0026:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0026:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Correção**
-- [ ] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
+- [x] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
 - [ ] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
 - [ ] Validar: build + suíte completa + arquitetura (G2/G3)
 
@@ -87,7 +88,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — fc66e21 | 2026-12-09 |
-| G1 Red | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯) — 0dc1833 | 2026-12-09 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
@@ -132,3 +133,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 (escopo) | 2026-12-09 | `touches` ganha `src/core/diagnostics.ts` (contador `network.store_failed` em `NetworkOutcome`). A porta do `storage.session` ganha `setMany` (gravação atômica) e `openTabIds` (abas abertas), opcionais. O harness de integração passa a ter um stub de `tabs.onReplaced`, que o `fakeBrowser` não implementa. No G1 o Chrome entregou 200 com `fromCache: true` na revalidação condicional (E2E-01 passa antes da correção), então o item 1 (304) é só robustez | descoberto no G1 pelo Test-writer | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
