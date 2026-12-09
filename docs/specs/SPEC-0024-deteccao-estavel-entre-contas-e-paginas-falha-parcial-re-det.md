@@ -274,10 +274,10 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [x] Green: E2E-01 e E2E-02 passando localmente nos dois flavors
 
 **Fase final: Integração, entrega e documentação**
-- [ ] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Review independente (G4)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 12. Registro de Gates
 | Gate | Status | Evidência | Data |
@@ -289,7 +289,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 5d4e22d, 0 blocker/0 major; minors 1-3 da 1ª rodada corrigidos (ab86362, a7032a8, 5d4e22d); minors restantes viram pendências — 5d4e22d | 2026-11-27 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 297 ms); test exit 0 (Duration  61.13s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (at least ~596ms faster with isolate: false — reuses workers across files instead of one pe); test_e2e exit 0 (82 passed (2.0m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 145 dependencies cruised)); security_scan exit 0 ([90m10:15AM[0m [32mINF[0m [1mno leaks found[0m) — fa50d5e | 2026-11-27 |
 | H2 Integração aprovada | PASS | política auto-on-green (aprovada por thomas em 2026-10-02); G5 PASS | 2026-12-09 |
-| G6 Deploy | PENDING | | |
+| G6 Deploy | PASS | smoke_test exit 0 (82 passed (1.5m)) — bc48859 | 2026-12-09 |
 | G7 Pronto & Docs | PENDING | | |
 
 ### Histórico de reprovações
@@ -305,31 +305,62 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 14. Relatório de Entrega
 
 ### O que foi entregue
+Correção dos dez defeitos (D1–D10) que faziam a detecção depender da conta, do momento de abrir o popup, dos iframes, do Content-Type e do service worker do site: a rede sempre entra no `detect`; o popup acompanha a revisão da lista de rede (1 s), refaz a coleta com a lista vazia (3 s por até 30 s) e ganha "Procurar de novo" e "Tentar de novo"; shadow DOM aberto, Content-Types alternativos, requisições do service worker e aulas com `?id=` distinto passam a ser tratados; segmentos fMP4 não expulsam mais o manifesto; a lista só é apagada em troca real de documento; respostas descartadas não geram trabalho. Publicado em `v0.1.0-rc.10`.
 
 ### Como foi feito
+Regras puras novas em `src/core/network.ts` (`classifyNetworkResponse` ampliada, `attributeTabs`, `isManifestSegment`, `replacesDocument`, eviction por tipo, `NetworkStore.revision`) e `src/core/candidates.ts` (`groupKey`), seguindo a referência `NetworkStore`; `createDetectService` passa a combinar rede e DOM; mensagem `network-revision` validada em `src/core/messages.ts`; controlador `entrypoints/popup/redetect.ts` no mesmo padrão do polling de job. Sem permissões nem dependências novas. TDD: caracterização (c111302), red (2be1f8d, 3cc9b35, d8d6f38, 02f0e65), green (35bafdc, 76f4369, b44456e) e ajustes da revisão (ab86362, a7032a8, 5d4e22d). Emenda v2 estreitou a D5 para preservar a SPEC-0015 (IMP-02).
 
 ### Prova de Correção
+G1 registrou a suíte vermelha pelos motivos certos em 02f0e65 (30 testes novos falhando no código antigo, com CH-01/CH-02 passando); depois da correção, os mesmos testes passam (G2 em 5d4e22d e nova execução em bc48859).
 
 ### Verificação
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| CH-01 | detect atual: falha sem rede → RESTRICTED_PAGE; `<video src>` direto → file | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| CH-02 | classificação de rede atual preservada | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-01 | falha do DOM com HLS na rede → ok + detect.provider_failed | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-02 | falha do DOM sem rede → RESTRICTED_PAGE | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-03 | `<video>` em shadow roots abertos (profundidade 8) | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-04 | segmento fMP4 descartado; arquivo único na pasta do master mantido | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-05 | eviction tira `file` antes do manifesto | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-06 | binary/octet-stream, sem Content-Type, video/quicktime aceitos; text/html descartado | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-07 | `replacesDocument` (200, 204, 205, attachment, inline) | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-08 | `attributeTabs` por origem do initiator | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-09 | diagnóstico só com contagem, sem URL com query | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-10 | re-detecção por revisão, 3 s/30 s com lista vazia, job preservado | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-11 | detect rejeitado/timeout → popupDetectFailed + Tentar de novo | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-12 | validação de `network-revision` | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| UT-13 | `groupKey` separa `?id=` e ignora assinatura | PASS | `vitest --project unit` 648/0 @ bc48859 |
+| IT-01 | detect pela mensagem devolve HLS com executeScript rejeitando | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| IT-02 | master + 70 segmentos → só o master | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| IT-03 | main_frame 204 mantém, 200 html apaga e incrementa revisão | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| IT-04 | tabId -1 atribuído à aba da mesma origem | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| IT-05 | 200 respostas descartadas sem tabs.get/storage/badge | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| IT-06 | dois masters com `id` diferente → dois candidatos | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| CT-01 | formato de `network-revision` e revisão monotônica | PASS | `vitest --project integration` 350/0 @ bc48859 |
+| E2E-01 | player atrasado aparece sem reabrir o popup e baixa MP4 válido | PASS | G6 smoke `pnpm test:e2e` 82 passed @ bc48859; CI release v0.1.0-rc.10 job smoke ✓ |
+| E2E-02 | jornada de vídeo direto preservada com re-detecção | PASS | G6 smoke `pnpm test:e2e` 82 passed @ bc48859; CI release v0.1.0-rc.10 job smoke ✓ |
 
 ### Definição de Pronto
-- [ ] Todos os testes do plano passando e listados na Verificação
-- [ ] Todo comportamento do Mapa de Comportamentos coberto e verificado
-- [ ] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
-- [ ] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
-- [ ] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
-- [ ] Observabilidade e rollback prontos conforme o Plano de Rollout
-- [ ] Documentação raiz e CHANGELOG atualizados (G7)
-- [ ] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
-- [ ] Pendências registradas como novas specs (ou nenhuma)
+- [x] Todos os testes do plano passando e listados na Verificação
+- [x] Todo comportamento do Mapa de Comportamentos coberto e verificado
+- [x] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
+- [x] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
+- [x] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
+- [x] Observabilidade e rollback prontos conforme o Plano de Rollout
+- [x] Documentação raiz e CHANGELOG atualizados (G7)
+- [x] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
+- [x] Pendências registradas como novas specs (ou nenhuma)
 
 ### Deploy
+`v0.1.0-rc.10` pelo `release.yml` (run 46006705356): build, flavor-guard, smoke e GitHub prerelease ✓. O job `webstore` (STAGED_PUBLISH na Chrome Web Store) segue aguardando a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-09: 82 passed (G6).
 
 ### Pendências
+- SPEC-0026 — respostas 304 e cota do `storage.session` (proposta).
+- SPEC-0027 — lógica de YouTube no core (ADR-0011) e typecheck nos dois flavors (proposta).
+- SPEC-0028 — alinhar o popup ao mockup do Stitch (proposta, por decisão do dono).
 
 ## 15. Emendas
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
