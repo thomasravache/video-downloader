@@ -34,7 +34,9 @@ describe('indicador dinâmico da toolbar no background', () => {
     await bg.network.respond({ url: MP4, tabId, headers: MP4_HEADERS });
     expect(await fakeBrowser.action.getBadgeText({ tabId })).toBe('1');
 
-    await bg.network.navigate(tabId, 'https://site.example.test/outra');
+    // SPEC-0025 (Emenda v2): a navegação reinicia o indicador quando troca o documento (resposta
+    // `main_frame` 200 text/html, regra da SPEC-0024), não no `onBeforeRequest`.
+    await bg.network.mainFrameResponse(tabId, 'https://site.example.test/outra');
     expect(await fakeBrowser.action.getBadgeText({ tabId })).toBe('');
 
     const tabId2 = await bg.newTab(PAGE);
