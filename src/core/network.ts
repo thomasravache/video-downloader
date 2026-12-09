@@ -35,6 +35,13 @@ export interface SessionStoragePort {
   remove(key: string): Promise<void>;
   /** Todas as chaves guardadas; permite achar um candidato sem conhecer a aba. */
   keys?(): Promise<string[]>;
+  /**
+   * SPEC-0026: grava várias chaves numa só chamada (`storage.session.set({ ... })`): ou todas mudam, ou
+   * nenhuma (lista e revisão da aba juntas).
+   */
+  setMany?(items: Record<string, unknown>): Promise<void>;
+  /** SPEC-0026: ids das abas abertas, para apagar `vd:net:*`/`vd:netrev:*` de abas que não existem mais. */
+  openTabIds?(): Promise<number[]>;
 }
 
 const SEGMENT_EXTENSIONS = new Set(['ts', 'm4s', 'aac', 'm4a', 'mp3', 'vtt', 'webvtt']);
