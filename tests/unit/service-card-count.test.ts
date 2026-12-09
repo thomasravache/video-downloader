@@ -4,8 +4,10 @@
  *     groupCandidates(mergeCandidates(<último DOM da aba, guardado pelo `detect`>, NetworkStore.forTab(tabId))).length
  *     (`groupCandidates` já aplica `hideRedundantCandidates`).
  *   Uma fonte só: o mesmo cálculo que o popup faz sobre a resposta do `detect`.
+ *   Emenda v2 (UT-09): o resultado de DOM de um `detect` só é guardado se a aba não sofreu `clearNetwork`
+ *     (troca de documento, SPEC-0024) durante a coleta.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { DetectResponse, VideoCandidate } from '../../src/core/contracts';
 import type { HlsInfo } from '../../src/core/hls';
 import { SELF, candidate, pageWithVideo, setupService } from './support/detect-service';
@@ -62,5 +64,28 @@ describe('service.cardCount: contagem única do popup e do badge (I3)', () => {
     await two.network.add(TAB, masterOf('b/master.m3u8', ['b/720p.m3u8']));
 
     expect(await two.service.cardCount(TAB)).toBe(2);
+  });
+});
+
+describe('service.cardCount: DOM da página anterior (Emenda v2)', () => {
+  it('SPEC-0025:UT-09 detect em andamento cuja aba sofre clearNetwork antes do fim da coleta não guarda o DOM; cardCount devolve 0', async () => {
+    const { service, collectVideos } = setupService();
+    let finishCollection: (value: unknown) => void = () => undefined;
+    collectVideos.mockReturnValue(
+      new Promise((resolve) => {
+        finishCollection = resolve;
+      }),
+    );
+
+    const detecting = service.handle({ type: 'detect', tabId: TAB }, { id: SELF });
+    await vi.waitFor(() => {
+      expect(collectVideos).toHaveBeenCalled();
+    });
+    // A aba troca de documento enquanto a coleta do DOM da página anterior está em andamento.
+    await service.clearNetwork(TAB);
+    finishCollection([{ frameId: 0, snapshot: pageWithVideo(MP4) }]);
+    await detecting;
+
+    expect(await service.cardCount(TAB)).toBe(0);
   });
 });
