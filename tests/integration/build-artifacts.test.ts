@@ -2,6 +2,7 @@
  * Contrato usado (SPEC-0005:IT-04, CT-01). Estes testes compartilham `.wxt/` e o diretório de
  * saída; por isso ficam no MESMO arquivo (execução serial) e fazem builds reais.
  *
+ *  - SPEC-0025:IT-01: no mesmo build, icons/action.default_icon/default_title nos dois flavors e os PNGs citados
  *  - SPEC-0010:IT-04: no mesmo build, permissões exatas (+ webRequest) e política de host da SPEC-0009
  *  - IT-04: `pnpm build` -> .output/chrome-mv3-{public,local}/manifest.json
  *  - SPEC-0009:IT-05 (ADR-0012): no mesmo build, local tem host_permissions http(s) (http + https, qualquer host)
@@ -298,5 +299,52 @@ describe('permissão do contexto de requisição por flavor (SPEC-0016, ADR-0012
     expect(sorted(manifestOf('local')['permissions'])).toEqual(
       [...PUBLIC_PERMISSIONS, DNR_PERMISSION].sort(),
     );
+  }, 600_000);
+});
+
+describe('ícones e tooltip da toolbar no manifesto gerado (SPEC-0025)', () => {
+  const ACTIVE = {
+    '16': 'icon/icon-16.png',
+    '32': 'icon/icon-32.png',
+    '48': 'icon/icon-48.png',
+    '128': 'icon/icon-128.png',
+  };
+  const IDLE = {
+    '16': 'icon/icon-idle-16.png',
+    '32': 'icon/icon-idle-32.png',
+    '48': 'icon/icon-idle-48.png',
+    '128': 'icon/icon-idle-128.png',
+  };
+
+  it('SPEC-0025:IT-01 os dois manifestos têm icons, action.default_icon e default_title = __MSG_extName__; todo PNG citado existe na saída; o extName do local termina em " (local)"', () => {
+    build();
+
+    for (const flavor of flavors) {
+      const dir = join(ROOT, '.output', `chrome-mv3-${flavor}`);
+      const manifest = readManifest(dir);
+      const action = manifest['action'] as Record<string, unknown> | undefined;
+
+      expect(manifest['icons'], `${flavor}: icons`).toEqual(ACTIVE);
+      expect(action?.['default_icon'], `${flavor}: action.default_icon`).toEqual(IDLE);
+      expect(action?.['default_title'], `${flavor}: action.default_title`).toBe('__MSG_extName__');
+      expect(action?.['default_popup'], `${flavor}: action.default_popup`).toBe('popup.html');
+      const cited = [
+        ...Object.values((manifest['icons'] as Record<string, string> | undefined) ?? {}),
+        ...Object.values((action?.['default_icon'] as Record<string, string> | undefined) ?? {}),
+      ];
+      for (const path of cited) {
+        expect(existsSync(join(dir, path)), `${flavor}: ${path}`).toBe(true);
+      }
+    }
+
+    const localesDir = join(ROOT, '.output', 'chrome-mv3-local', '_locales');
+    const locales = readdirSync(localesDir);
+    expect(locales.length).toBeGreaterThan(0);
+    for (const locale of locales) {
+      const messages = JSON.parse(
+        readFileSync(join(localesDir, locale, 'messages.json'), 'utf8'),
+      ) as Record<string, { message: string }>;
+      expect(messages['extName']?.message, locale).toMatch(/ \(local\)$/);
+    }
   }, 600_000);
 });
