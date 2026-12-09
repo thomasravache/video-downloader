@@ -4,7 +4,7 @@ title: Captura de rede com respostas 304 e cota do storage.session
 tier: lite
 type: fix
 user_facing: true
-status: proposed
+status: in-progress
 created: 2026-12-09
 parent: SPEC-0023
 depends_on: []
@@ -20,8 +20,8 @@ touches:
 adrs: [ADR-0001, ADR-0002, ADR-0009]
 external: []
 size: S
-approved_by:
-approved_at:
+approved_by: Thomas Ravache
+approved_at: 2026-12-09
 ---
 
 # SPEC-0026 — Captura de rede com respostas 304 e cota do storage.session
@@ -68,13 +68,25 @@ NÃO muda: o formato das entradas da lista, o teto de 50 por aba, a ordem de evi
 Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado".
 
 ## 7. Checklist de Implementação
-<!-- Preenchido na fase PLAN, após a aprovação. -->
+**Fase 0: Caracterização**
+- [ ] CH-01 escrito com a tag `SPEC-0026:CH-01`, passando no código atual, commitado antes de qualquer mudança
+
+**Fase 1: Correção**
+- [ ] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
+- [ ] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
+- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+
+**Fase final: Integração, entrega e documentação**
+- [ ] Review independente (G4)
+- [ ] Integração + CI verde (G5) e aprovação (H2)
+- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
-| G0 Spec | PENDING | | |
+| G0 Spec | PASS | validate: 0 erro(s) — fc66e21 | 2026-12-09 |
 | G1 Red | PENDING | | |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
