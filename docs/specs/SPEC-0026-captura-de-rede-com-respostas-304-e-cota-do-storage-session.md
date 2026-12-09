@@ -78,10 +78,10 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [x] Red: UT-01, UT-02, UT-03, IT-01 e E2E-01 falhando pelo motivo certo (E2E-01 pode passar antes: registrar)
 - [x] Green: 304 aceito; lista e revisão num só `set`; limpeza de órfãos + corte + nova tentativa; `tabs.onReplaced`
 - [x] Validar: build + suíte completa + arquitetura (G2/G3)
-- [ ] Emenda 2: Red UT-04 e UT-05; Green revisão na nova tentativa, `update` com recuperação, revisão antes da lista sem `setMany`, contador
+- [x] Emenda 2: Red UT-04 e UT-05; Green revisão na nova tentativa, `update` com recuperação, revisão antes da lista sem `setMany`, contador
 
 **Fase final: Integração, entrega e documentação**
-- [ ] Review independente (G4)
+- [x] Review independente (G4)
 - [ ] Integração + CI verde (G5) e aprovação (H2)
 - [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
 - [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
@@ -92,9 +92,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — fc66e21 | 2026-12-09 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯) — 0dc1833 | 2026-12-09 |
-| G2 Green | PASS | build exit 0 (✔ Finished in 517 ms); test exit 0 (Duration  91.62s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 249 ms); coverage exit 0 (================================================================================) — 6eb60aa | 2026-12-09 |
-| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 6eb60aa | 2026-12-09 |
-| G4 Review | FAIL | Reviewer independente: CHANGES_REQUESTED @ 6eb60aa — 1 major (retry de URL já vista grava lista cortada sem revisão), 3 minor; Emenda 2 | 2026-12-09 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 437 ms); test exit 0 (Duration  79.15s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 233 ms); coverage exit 0 (================================================================================) — 71466ad | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 71466ad | 2026-12-09 |
+| G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 71466ad, 0 blocker/0 major; achados da 1ª rodada corrigidos (Emenda 2); 1 minor: keepId pode tirar um manifesto em vez do candidato protegido (só na nova tentativa, com mais de 24 manifestos) — registrado no Relatório — 71466ad | 2026-12-09 |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
@@ -102,6 +102,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ### Histórico de reprovações
 - G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ 6eb60aa — 1 major (retry de URL já vista grava lista cortada sem revisão), 3 minor; Emenda 2 — c5afbb7
+- G4 PASS 2026-12-09 — depois de 1 reprovação(ões)
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
