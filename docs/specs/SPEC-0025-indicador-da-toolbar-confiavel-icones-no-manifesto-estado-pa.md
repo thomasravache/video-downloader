@@ -236,8 +236,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 0f94085 | 2026-11-26 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯) — 4281f0a | 2026-12-09 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G2 Green | PASS | build exit 0 (✔ Finished in 470 ms); test exit 0 (Duration  99.11s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 244 ms); coverage exit 0 (================================================================================) — ae01296 | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — ae01296 | 2026-12-09 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
