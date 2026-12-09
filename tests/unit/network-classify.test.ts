@@ -165,9 +165,28 @@ describe('classifyNetworkResponse: descartes', () => {
     }
   });
 
-  it('SPEC-0010:UT-01 status fora de 200/206 é descartado', () => {
-    for (const statusCode of [204, 301, 304, 403, 404, 500]) {
+  it('SPEC-0010:UT-01 status fora de 200/206/304 é descartado (SPEC-0026: 304 saiu desta lista)', () => {
+    for (const statusCode of [204, 301, 403, 404, 500]) {
       expect(classifyNetworkResponse(response({ statusCode })), String(statusCode)).toBeNull();
+    }
+  });
+
+  it('SPEC-0026:UT-01 GET 304 (revalidação do cache) segue as regras do 200: .m3u8 sem Content-Type vira hls, .mp4 sem Content-Type nem Content-Length vira file, .mp4 text/html é descartado', () => {
+    const notModified = (url: string, contentType?: string): NetworkResponse => {
+      const base = response({ url, statusCode: 304 });
+      delete base.contentType;
+      delete base.contentLength;
+      return contentType === undefined ? base : { ...base, contentType };
+    };
+
+    expect(kindOf(notModified('https://cdn.example.test/hls/master.m3u8'))).toBe('hls');
+    expect(kindOf(notModified('https://cdn.example.test/v/aula.mp4'))).toBe('file');
+    expect(kindOf(notModified('https://cdn.example.test/v/aula.mp4', 'text/html'))).toBeNull();
+    for (const statusCode of [204, 301, 403, 404, 500]) {
+      expect(
+        kindOf({ ...notModified('https://cdn.example.test/hls/master.m3u8'), statusCode }),
+        String(statusCode),
+      ).toBeNull();
     }
   });
 
