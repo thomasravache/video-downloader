@@ -51,7 +51,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 **Fase 1: Correção**
-- [ ] Red: UT-01 e IT-01 com a tag `SPEC-0007:<ID>`, falhando pelo motivo certo
+- [x] Red: UT-01 e IT-01 com a tag `SPEC-0007:<ID>`, falhando pelo motivo certo
 - [ ] Green: `flavorFromEnv` lança `FLAVOR inválido` na divergência; `src/env.d.ts` tipa `ImportMetaEnv.FLAVOR`
 - [ ] Validar: build + suíte completa + arquitetura (G2/G3)
 
@@ -66,7 +66,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — b3992e6 | 2026-10-02 |
-| G1 Red | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯) — 1916aa3 | 2026-12-09 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
