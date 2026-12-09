@@ -93,6 +93,11 @@ export interface Service {
   clearNetwork(tabId: number): Promise<void>;
   /** Aba fechada: descarta a lista de rede e a revisão da aba (SPEC-0024). */
   forgetNetwork(tabId: number): Promise<void>;
+  /**
+   * SPEC-0025: número de cartões que o popup mostraria para a aba: rede + último DOM, combinados e
+   * agrupados como no detect (`mergeCandidates` -> `hideRedundantCandidates` -> `groupCandidates`).
+   */
+  cardCount(tabId: number): Promise<number>;
   /** Mensagem `{target:'background'}` do offscreen (SPEC-0012); `false` quando ignorada. */
   onOffscreenMessage(message: unknown, sender: { id?: string; url?: string }): Promise<boolean>;
   /** `downloads.onChanged` (SPEC-0012): conclui ou falha o job em `saving`. */
@@ -932,6 +937,9 @@ export function createService(deps: ServiceDeps): Service {
           reason: reasonOf(error),
         });
       }
+    },
+    cardCount(_tabId) {
+      return Promise.reject(new Error('NotImplemented'));
     },
     onTabRemoved(tabId) {
       for (const candidate of store.forTab(tabId)) {
