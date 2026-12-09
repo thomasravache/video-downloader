@@ -17,7 +17,8 @@ export interface Counters {
   downloadsFailed: number;
 }
 
-export type NetworkOutcome = 'file' | 'hls' | 'dash' | 'discarded';
+/** SPEC-0026: `store_failed` conta as gravações da lista de rede que falharam mesmo após nova tentativa. */
+export type NetworkOutcome = 'file' | 'hls' | 'dash' | 'discarded' | 'store_failed';
 
 export type HlsOutcome = 'resolved' | 'encrypted' | 'live' | 'failed';
 

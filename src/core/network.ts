@@ -93,7 +93,12 @@ export function classifyNetworkResponse(response: NetworkResponse): NetworkClass
  * (`tabId = -1`), que só entra numa lista depois de `attributeTabs` (D8).
  */
 export function classifyMedia(response: NetworkResponse): NetworkClassification | null {
-  if (response.method !== 'GET' || (response.statusCode !== 200 && response.statusCode !== 206)) {
+  // SPEC-0026: 304 (revalidação do cache) segue as mesmas regras do 200.
+  const { statusCode } = response;
+  if (
+    response.method !== 'GET' ||
+    (statusCode !== 200 && statusCode !== 206 && statusCode !== 304)
+  ) {
     return null;
   }
   let pathname: string;
@@ -252,10 +257,39 @@ const keyOf = (tabId: number): string => `${KEY_PREFIX}${String(tabId)}`;
 /** SPEC-0024: revisão da lista numa chave própria, para não mudar o formato de `vd:net:<tabId>`. */
 const revisionKeyOf = (tabId: number): string => `vd:netrev:${String(tabId)}`;
 
+const REVISION_PREFIX = 'vd:netrev:';
+
+/** Aba dona de uma chave `vd:net:<tabId>`/`vd:netrev:<tabId>`; `undefined` para as outras chaves. */
+function tabOfKey(key: string): number | undefined {
+  const prefix = key.startsWith(REVISION_PREFIX)
+    ? REVISION_PREFIX
+    : key.startsWith(KEY_PREFIX)
+      ? KEY_PREFIX
+      : undefined;
+  if (prefix === undefined) {
+    return undefined;
+  }
+  const id = key.slice(prefix.length);
+  return /^\d+$/.test(id) ? Number(id) : undefined;
+}
+
+/**
+ * SPEC-0026: a gravação da lista falhou mesmo depois da limpeza das abas fechadas e do corte da lista
+ * (`retried`). A mensagem é a do erro do navegador (sem URL).
+ */
+export class NetworkStoreWriteError extends Error {
+  readonly retried = true;
+
+  constructor(cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause });
+    this.name = 'NetworkStoreWriteError';
+  }
+}
+
 /** D5: acima do teto saem primeiro os `file` mais antigos; manifestos só quando não sobra `file`. */
-function evict(entries: StoredEntry[]): StoredEntry[] {
+function evict(entries: StoredEntry[], limit: number = MAX_PER_TAB): StoredEntry[] {
   const kept = [...entries];
-  while (kept.length > MAX_PER_TAB) {
+  while (kept.length > limit) {
     const oldestFile = kept.findLastIndex((entry) => entry.candidate.kind === 'file');
     kept.splice(oldestFile < 0 ? kept.length - 1 : oldestFile, 1);
   }
@@ -297,12 +331,64 @@ export class NetworkStore {
       const stored: VideoCandidate =
         hls && protection && support ? { ...candidate, hls, protection, support } : candidate;
       const next = evict([{ at: this.now(), candidate: stored }, ...kept]);
-      await this.port.set(keyOf(tabId), next);
-      // Reobservar a mesma URL (p.ex. as respostas 206 de um MP4 tocando) não muda a lista.
-      if (!previous) {
-        await this.bump(tabId);
-      }
+      // Reobservar a mesma URL (p.ex. as respostas 206 de um MP4 tocando) não muda a revisão.
+      const revision = previous ? undefined : (await this.readRevision(tabId)) + 1;
+      await this.writeList(tabId, next, revision);
     });
+  }
+
+  /** SPEC-0026: lista e revisão numa só gravação quando a porta tem `setMany`; senão, lista e depois revisão. */
+  private async put(items: Record<string, unknown>): Promise<void> {
+    if (this.port.setMany) {
+      await this.port.setMany(items);
+      return;
+    }
+    for (const [key, value] of Object.entries(items)) {
+      await this.port.set(key, value);
+    }
+  }
+
+  /**
+   * SPEC-0026: grava lista (e revisão). Se falhar (p.ex. cota do `storage.session`), apaga as chaves de abas
+   * fechadas, corta a lista para `MAX_PER_TAB / 2` (D5) e tenta uma vez mais; falhando de novo, lança
+   * `NetworkStoreWriteError`.
+   */
+  private async writeList(
+    tabId: number,
+    entries: StoredEntry[],
+    revision: number | undefined,
+  ): Promise<void> {
+    const items = (list: StoredEntry[]): Record<string, unknown> => ({
+      [keyOf(tabId)]: list,
+      ...(revision !== undefined && { [revisionKeyOf(tabId)]: revision }),
+    });
+    const written = await this.put(items(entries)).then(
+      () => true,
+      () => false,
+    );
+    if (written) {
+      return;
+    }
+    await this.dropClosedTabs(tabId).catch(() => undefined);
+    try {
+      await this.put(items(evict(entries, MAX_PER_TAB / 2)));
+    } catch (error) {
+      throw new NetworkStoreWriteError(error);
+    }
+  }
+
+  /** SPEC-0026: apaga `vd:net:*`/`vd:netrev:*` das abas que não estão abertas (nunca a aba `keep`). */
+  private async dropClosedTabs(keep: number): Promise<void> {
+    if (!this.port.openTabIds || !this.port.keys) {
+      return;
+    }
+    const open = new Set(await this.port.openTabIds());
+    for (const key of await this.port.keys()) {
+      const owner = tabOfKey(key);
+      if (owner !== undefined && owner !== keep && !open.has(owner)) {
+        await this.port.remove(key);
+      }
+    }
   }
 
   private async readRevision(tabId: number): Promise<number> {
