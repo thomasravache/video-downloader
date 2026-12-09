@@ -4,7 +4,7 @@ title: Tirar a lógica de YouTube do core e checar tipos nos dois flavors
 tier: full
 type: fix
 user_facing: false
-status: proposed
+status: approved
 created: 2026-12-09
 parent: SPEC-0023
 depends_on: [SPEC-0007]
@@ -29,8 +29,8 @@ touches:
 adrs: [ADR-0001, ADR-0002, ADR-0003, ADR-0011]
 external: []
 size: M
-approved_by:
-approved_at:
+approved_by: Thomas Ravache
+approved_at: 2026-12-09
 ---
 
 # SPEC-0027 — Tirar a lógica de YouTube do core e checar tipos nos dois flavors
@@ -182,13 +182,29 @@ interface ServiceDeps { /* atuais + */ streamKey?: StreamKeyFn } // cardCount us
 Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado". O arquiteto nunca aprova a própria spec.
 
 ## 11. Checklist de Implementação
-<!-- Preenchido na fase PLAN, após a aprovação. Cada fase começa pelos testes. -->
+**Fase 0: Caracterização**
+- [ ] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
+
+**Fase 1: Porta e módulo do YouTube**
+- [ ] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
+- [ ] Green: `StreamKeyFn` no core, `src/youtube/stream-key.ts`, `virtual:stream-key`, injeção no background e no popup
+
+**Fase 2: Guardas e typecheck**
+- [ ] Red: UT-04, UT-05, IT-01, IT-03 falhando pelo motivo certo
+- [ ] Green: regra do dependency-cruiser, varredura do core, `flavor-guard`, scripts `typecheck:public`/`typecheck:local`
+- [ ] Validar: build + suíte completa + arquitetura (G2/G3) + E2E-01 nos dois flavors
+
+**Fase final: Integração, entrega e documentação**
+- [ ] Review independente (G4)
+- [ ] Integração + CI verde (G5) e aprovação (H2)
+- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 12. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência (comando + resultado, SHA, execução de CI, veredito). -->
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
-| G0 Spec | PENDING | | |
+| G0 Spec | PASS | validate: 0 erro(s) — a8b7f60 | 2026-12-09 |
 | G1 Red | PENDING | | |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
