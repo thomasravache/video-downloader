@@ -28,7 +28,7 @@ const savedMp4 = (dir: string): string[] => {
 };
 
 test.describe('HLS YouTube com áudio separado e deduplicação', () => {
-  test('SPEC-0019:E2E-01 [jornada: baixar-hls] usuário em vídeo do YouTube com master e media playlist vê cartão único, seleciona 720p e áudio em Português e conclui download', async ({
+  test('SPEC-0019:E2E-01 SPEC-0027:E2E-01 [jornada: baixar-hls] usuário em vídeo do YouTube com master e media playlist vê cartão único, seleciona 720p e áudio em Português e conclui download', async ({
     context,
     serviceWorker,
     extensionId,

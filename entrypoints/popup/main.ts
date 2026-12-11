@@ -1,3 +1,4 @@
+import { streamKey } from 'virtual:stream-key';
 import type {
   CancelResponse,
   DetectResponse,
@@ -28,6 +29,9 @@ import {
   showMessage,
 } from './view';
 import type { HlsContext, ViewText } from './view';
+
+/** SPEC-0027: regra de agrupamento do site (só no flavor local), a mesma do badge (`cardCount`). */
+const groupOptions = { streamKey };
 
 const t = (key: string, ...substitutions: string[]): string =>
   browser.i18n.getMessage(key as never, substitutions);
@@ -268,7 +272,7 @@ function resolvePlaylists(container: HTMLElement, candidates: VideoCandidate[]):
         if (response?.ok === true && shown.has(candidate.id)) {
           // SPEC-0015: a master resolvida passa a reivindicar variantes/arquivos; reagrupa (só move cartões).
           shown.set(candidate.id, { ...candidate, hls: response.hls });
-          applyGroups(container, groupCandidates([...shown.values()]), text);
+          applyGroups(container, groupCandidates([...shown.values()], groupOptions), text);
         }
       });
   }
@@ -331,7 +335,7 @@ function renderDetect(response: DetectResponse | undefined, preserve: ReadonlySe
   shown = new Map(candidates.map((c) => [c.id, c]));
 
   if (candidates.length > 0) {
-    const groups = groupCandidates(candidates);
+    const groups = groupCandidates(candidates, groupOptions);
     renderCandidates(
       content,
       groups,

@@ -4,7 +4,7 @@ title: Ajustes menores do indicador e da recuperação de cota
 tier: lite
 type: fix
 user_facing: false
-status: proposed
+status: in-progress
 created: 2026-12-11
 parent:
 depends_on: []
@@ -13,8 +13,8 @@ touches: [entrypoints/background/index.ts, src/core/service.ts, tests/**]
 adrs: []
 external: []
 size: S
-approved_by:
-approved_at:
+approved_by: thomas
+approved_at: 2026-12-11
 ---
 
 # SPEC-0029 — Ajustes menores do indicador e da recuperação de cota
@@ -45,8 +45,8 @@ Dois achados `minor` da revisão independente da SPEC-0025 (G4, 2ª rodada, @ 12
 ## 4. Plano de Testes (TDD)
 <!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0029:<ID>`. Modo privado: sem tag no código; aponte o teste no fim da linha com `→ caminho::nome` (ex.: `→ tests/test_soma.py::test_soma`). Categoria sem teste: "N/A — motivo" SEM ID. -->
 - Caracterização: N/A — área já coberta pelos testes da SPEC-0025.
-- **UT-01** — Dado um master HLS que só o DOM da aba 7 encontrou e o `cardCount(7)` = 1, quando `resolveHls` o resolve num master com uma variante, então o último DOM da aba guarda o candidato resolvido e `cardCount(7)` continua 1 (igual ao popup).
-- **IT-01** — Background com `fakeBrowser`: depois de um `detect` na aba 7 e de uma troca de documento (`onResponseStarted` `main_frame` 200 `text/html`), um `resolveHls` com o id de um candidato antigo não encontra aba (o mapa não guarda mais a entrada) e não altera o badge.
+- **UT-01** — Dado um master HLS que só o DOM da aba 7 encontrou (provider de teste, já que o `generic` só gera `file` pelo DOM) e o `cardCount(7)` = 1, quando `resolveHls` o resolve num master com uma variante e depois a playlist dessa variante aparece na rede da aba, então `cardCount(7)` continua 1 (igual ao popup), o que só vale se o último DOM da aba guarda o candidato resolvido.
+- **IT-01** — Background com `fakeBrowser`: depois de um `detect` na aba e de uma troca de documento (`onResponseStarted` `main_frame` 200 `text/html`), um `resolveHls` com o id de um candidato antigo não gera nenhuma chamada de `action` (`setBadgeText`/`setIcon`) para a aba, porque o mapa não guarda mais a entrada.
 
 ## 5. Questões em Aberto
 <!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
@@ -57,20 +57,31 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
+- [x] Red: UT-01 e IT-01 (UT-01 pode passar já, por ser só cobertura; IT-01 falha pelo mapa que não é limpo)
+- [x] Green: limpar `candidateTabs` da aba na troca de documento
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Review independente (G4)
+- [ ] Integração + CI verde (G5) e aprovação (H2)
+- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 6d1f2e1 | 2026-12-11 |
-| G1 Red | PENDING | | |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
-| G4 Review | PENDING | | |
-| G5 Integração & CI | PENDING | | |
+| G1 Red | PASS | MANUAL: verify G1: PASS (red c3fb565 antes do green; red só em tests/**); `vitest --project integration tests/integration/background-candidate-tabs.test.ts` @ c3fb565: 1 falha — SPEC-0029:IT-01 "expected [ { tabId: 1, text: '' } ] to deeply equal []" (candidateTabs não limpo); UT-01 é teste de cobertura e passa (mutação no lastDom o reprova: expected 2 to be 1) | 2026-12-11 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  126.23s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 265 ms); coverage exit 0 (================================================================================) — 6365530 | 2026-12-11 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 6365530 | 2026-12-11 |
+| G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 49c5fb0, 0 blocker/0 major; mutações confirmam que UT-01 e IT-01 guardam m1 e m2; 1 minor: detect em andamento na troca de documento pode recolocar entradas em candidateTabs — limitação aceita, registrada no Relatório — 49c5fb0 | 2026-12-11 |
+| G5 Integração & CI | PASS | build exit 0 (✔ Finished in 479 ms); test exit 0 (Duration  120.98s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  7.11s (tests 66%, transform 17%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m7:15PM[0m [32mINF[0m [1mno leaks found[0m) — 999fed5 | 2026-12-11 |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G1 FAIL 2026-12-11 — verify G1: PASS; `pnpm test` exit 0 (verde: Duration  122.13s (tests 97%, import 2%, transform 1%)); HEAD já verde: rode com --at c3fb565 (último commit red) — d420d19
+- G1 PASS 2026-12-11 — depois de 1 reprovação(ões)
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
@@ -108,3 +119,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 | 2026-12-11 | UT-01 ganha o passo em que a playlist da variante aparece na rede (sem ele o teste passa com ou sem a troca no último DOM) e usa provider de teste; IT-01 observa a ausência de chamadas de `action` para a aba (o texto do badge é '' nos dois casos) | Ambiguidades levantadas pelo Test-writer no red (c3fb565) | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |

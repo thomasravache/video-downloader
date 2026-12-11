@@ -8,6 +8,7 @@ import {
   writeAes128PolicyModule,
   writeAes128DecryptModule,
 } from './scripts/build/aes128-plugin';
+import { streamKeyPlugin, writeStreamKeyModule } from './scripts/build/stream-key-plugin';
 
 export type Flavor = 'public' | 'local';
 
@@ -190,8 +191,15 @@ function registryOptions(flavor: Flavor) {
   };
 }
 
+/**
+ * `wxt prepare` não aceita `--mode` (só `dev`/`build`/`zip`): `PREPARE_MODE` dá a ele o modo do flavor
+ * (`typecheck:local`, SPEC-0027), validado contra FLAVOR como no build. O `--mode` da CLI prevalece.
+ */
+const PREPARE_MODE = process.env['PREPARE_MODE'];
+
 export default defineConfig({
   manifestVersion: 3,
+  ...(PREPARE_MODE !== undefined && PREPARE_MODE !== '' && { mode: PREPARE_MODE }),
   // O Vitest não aplica os plugins do `vite` abaixo: lá `virtual:providers` vira um alias, com o
   // flavor de FLAVOR (padrão public), sem passar por um modo fixo que poderia divergir (SPEC-0007).
   alias:
@@ -200,6 +208,8 @@ export default defineConfig({
           'virtual:providers': writeRegistryModule(registryOptions(envFlavor() ?? 'public')),
           'virtual:aes128-policy': writeAes128PolicyModule({ root: ROOT, flavor: 'local' }),
           'virtual:aes128-decrypt': writeAes128DecryptModule({ root: ROOT, flavor: 'local' }),
+          // SPEC-0027: o stub público; os testes do local importam src/youtube/stream-key.ts direto.
+          'virtual:stream-key': writeStreamKeyModule({ root: ROOT, flavor: 'public' }),
         }
       : {},
   outDirTemplate: `{{browser}}-mv{{manifestVersion}}-${envFlavor() ?? '{{mode}}'}`,
@@ -214,6 +224,7 @@ export default defineConfig({
     plugins: [
       providersPlugin(registryOptions(flavorFromEnv(mode))),
       aes128Plugin({ flavor: flavorFromEnv(mode), root: ROOT }),
+      streamKeyPlugin({ flavor: flavorFromEnv(mode), root: ROOT }),
       legalCommentsPlugin(),
     ],
   }),

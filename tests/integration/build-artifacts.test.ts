@@ -2,6 +2,7 @@
  * Contrato usado (SPEC-0005:IT-04, CT-01). Estes testes compartilham `.wxt/` e o diretório de
  * saída; por isso ficam no MESMO arquivo (execução serial) e fazem builds reais.
  *
+ *  - SPEC-0027:IT-01: no mesmo build, `public` sem `googlevideo` nem `VD_YOUTUBE_LOCAL_ONLY`; `local` com o marcador
  *  - SPEC-0025:IT-01: no mesmo build, icons/action.default_icon/default_title nos dois flavors e os PNGs citados
  *  - SPEC-0010:IT-04: no mesmo build, permissões exatas (+ webRequest) e política de host da SPEC-0009
  *  - IT-04: `pnpm build` -> .output/chrome-mv3-{public,local}/manifest.json
@@ -346,5 +347,26 @@ describe('ícones e tooltip da toolbar no manifesto gerado (SPEC-0025)', () => {
       ) as Record<string, { message: string }>;
       expect(messages['extName']?.message, locale).toMatch(/ \(local\)$/);
     }
+  }, 600_000);
+});
+
+describe('regra do YouTube só no bundle local (SPEC-0027, ADR-0011)', () => {
+  const YOUTUBE_MARKER = 'VD_YOUTUBE_LOCAL_ONLY';
+  /** Arquivos (relativos à saída) cujo texto contém `needle`. */
+  const filesWith = (dir: string, needle: string): string[] =>
+    allFiles(dir)
+      .filter((f) => readFileSync(f, 'latin1').includes(needle))
+      .map((f) => f.slice(dir.length + 1));
+
+  it('SPEC-0027:IT-01 nenhum arquivo de chrome-mv3-public contém googlevideo nem VD_YOUTUBE_LOCAL_ONLY; o chrome-mv3-local contém o marcador', () => {
+    build();
+    const publicDir = join(ROOT, '.output', 'chrome-mv3-public');
+    const localDir = join(ROOT, '.output', 'chrome-mv3-local');
+
+    expect(filesWith(publicDir, 'googlevideo'), 'public: googlevideo').toEqual([]);
+    expect(filesWith(publicDir, YOUTUBE_MARKER), `public: ${YOUTUBE_MARKER}`).toEqual([]);
+    expect(filesWith(localDir, YOUTUBE_MARKER).length, `local: ${YOUTUBE_MARKER}`).toBeGreaterThan(
+      0,
+    );
   }, 600_000);
 });

@@ -106,7 +106,7 @@ const isHttpUrl = (value: string): boolean => /^https?:\/\//i.test(value);
  * Esconde candidatos `blob:` (`unsupported-stream` sem URL http(s)) quando a lista tem outra fonte baixável
  * ou HLS (SPEC-0013). Preserva a ordem e não muta a entrada.
  */
-export function hideRedundantCandidates(candidates: VideoCandidate[]): VideoCandidate[] {
+export function hideRedundantCandidates(candidates: readonly VideoCandidate[]): VideoCandidate[] {
   const isNoise = (c: VideoCandidate): boolean =>
     c.support === 'unsupported-stream' && !isHttpUrl(c.mediaUrl);
   const hasSource = candidates.some(
@@ -114,6 +114,12 @@ export function hideRedundantCandidates(candidates: VideoCandidate[]): VideoCand
   );
   return hasSource ? candidates.filter((c) => !isNoise(c)) : [...candidates];
 }
+
+/**
+ * SPEC-0027: chave de stream de um site (porta injetada pelo flavor); `undefined` quando a URL não tem
+ * chave. Candidatos HLS com a mesma chave da master são recolhidos sob ela.
+ */
+export type StreamKeyFn = (url: string) => string | undefined;
 
 /** Cartão em destaque e as fontes redundantes recolhidas sob ele (SPEC-0015). */
 export interface CandidateGroup {
@@ -125,8 +131,14 @@ export interface CandidateGroup {
  * Agrupa por master HLS resolvida: variantes, faixas de áudio e arquivos de `hls.mediaResources` viram
  * `related` da primeira master que os reivindica; os demais candidatos são grupos de um elemento
  * (SPEC-0015 §6). Aplica antes `hideRedundantCandidates`, preserva a ordem e não muta a entrada.
+ * Com `opts.streamKey` (SPEC-0027), uma playlist HLS com a mesma chave de stream da master também vira
+ * `related`; sem ela, só o agrupamento por caminho/`groupKey`.
  */
-export function groupCandidates(candidates: VideoCandidate[]): CandidateGroup[] {
+export function groupCandidates(
+  candidates: readonly VideoCandidate[],
+  opts: { streamKey?: StreamKeyFn } = {},
+): CandidateGroup[] {
+  const { streamKey } = opts;
   const list = hideRedundantCandidates(candidates);
   const keys = list.map((c) => pathKey(c.mediaUrl));
   /** Posição do candidato -> posição da master que o reivindicou. */
@@ -144,18 +156,21 @@ export function groupCandidates(candidates: VideoCandidate[]): CandidateGroup[] 
     ]);
     const files = new Set<string | undefined>((hls.mediaResources ?? []).map(pathKey));
     const masterStreamId =
-      extractYouTubeStreamId(candidate.mediaUrl) ??
-      hls.variants.map((v) => extractYouTubeStreamId(v.url)).find((id) => id !== undefined);
+      streamKey === undefined
+        ? undefined
+        : (streamKey(candidate.mediaUrl) ??
+          hls.variants.map((v) => streamKey(v.url)).find((id) => id !== undefined));
     list.forEach((other, to) => {
       const key = keys[to];
       if (to === at || claimedBy.has(to) || primaries.has(to)) {
         return;
       }
-      const otherStreamId = extractYouTubeStreamId(other.mediaUrl);
-      const isYtRelated =
-        other.kind === 'hls' && masterStreamId !== undefined && masterStreamId === otherStreamId;
+      const sameStream =
+        other.kind === 'hls' &&
+        masterStreamId !== undefined &&
+        streamKey?.(other.mediaUrl) === masterStreamId;
       if (
-        (other.kind === 'hls' && ((key !== undefined && playlists.has(key)) || isYtRelated)) ||
+        (other.kind === 'hls' && ((key !== undefined && playlists.has(key)) || sameStream)) ||
         (other.kind === 'file' && key !== undefined && files.has(key))
       ) {
         claimedBy.set(to, at);
@@ -182,25 +197,4 @@ export function groupCandidates(candidates: VideoCandidate[]): CandidateGroup[] 
 /** `groupKey` de uma URL http(s) (D9); `undefined` para o resto. */
 function pathKey(url: string): string | undefined {
   return isHttpUrl(url) ? groupKey(url) : undefined;
-}
-
-/** Identificador de stream de vídeo do YouTube (/id/<streamId>/ ou ?id=<streamId>). */
-function extractYouTubeStreamId(url: string): string | undefined {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname !== 'googlevideo.com' && !parsed.hostname.endsWith('.googlevideo.com')) {
-      return undefined;
-    }
-    const pathMatch = /\/id\/([^/]+)/.exec(parsed.pathname);
-    if (pathMatch?.[1]) {
-      return pathMatch[1];
-    }
-    const queryId = parsed.searchParams.get('id');
-    if (queryId) {
-      return queryId;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
 }
