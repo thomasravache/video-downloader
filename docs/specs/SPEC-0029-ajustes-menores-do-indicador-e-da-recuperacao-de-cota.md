@@ -4,7 +4,7 @@ title: Ajustes menores do indicador e da recuperação de cota
 tier: lite
 type: fix
 user_facing: false
-status: approved
+status: in-progress
 created: 2026-12-11
 parent:
 depends_on: []
@@ -57,6 +57,13 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
+- [ ] Red: UT-01 e IT-01 (UT-01 pode passar já, por ser só cobertura; IT-01 falha pelo mapa que não é limpo)
+- [ ] Green: limpar `candidateTabs` da aba na troca de documento
+- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [ ] Review independente (G4)
+- [ ] Integração + CI verde (G5) e aprovação (H2)
+- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
