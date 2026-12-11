@@ -4,7 +4,7 @@ title: "Indicador da toolbar confiável: ícones no manifesto, estado padrão e 
 tier: full
 type: fix
 user_facing: true
-status: in-progress
+status: implemented
 created: 2026-11-26
 parent: SPEC-0023
 depends_on: [SPEC-0024]
@@ -248,7 +248,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 444 ms); test exit 0 (Duration  81.36s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  5.94s (tests 68%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (84 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)); security_scan exit 0 ([90m5:23PM[0m [32mINF[0m [1mno leaks found[0m) — a20e91e | 2026-12-09 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e pedido de merge no chat em 2026-12-11; PR #44 mergeado com CI verde @ ddf9cb3 | 2026-12-11 |
 | G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.8m)); nota: release v0.1.0-rc.11 (run 48873602939): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 2b22358 | 2026-12-11 |
-| G7 Pronto & Docs | PENDING | | |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — de39a63 | 2026-12-11 |
 
 ### Histórico de reprovações
 - G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ ae01296 — 2 major (M1 reset em onBeforeRequest; M2 badge não recontado após resolveHls), 3 minor; Emenda v2 — 8dbc259

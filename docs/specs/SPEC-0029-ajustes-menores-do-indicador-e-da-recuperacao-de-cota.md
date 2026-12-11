@@ -6,7 +6,7 @@ type: fix
 user_facing: false
 status: proposed
 created: 2026-12-11
-parent: SPEC-0023
+parent:
 depends_on: []
 consumes_contract: []
 touches: [entrypoints/background/index.ts, src/core/service.ts, tests/**]
