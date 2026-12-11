@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupCandidates } from '../../src/core/candidates';
 import type { VideoCandidate } from '../../src/core/contracts';
+import { streamKey } from '../../src/youtube/stream-key';
 
 describe('deduplicação de candidatos de media playlist no popup', () => {
   it('SPEC-0019:UT-05 quando a lista de candidatos contem uma master e uma media playlist variante da master, a media playlist e suprimida/recolhida exibindo apenas o cartao da master', () => {
@@ -104,7 +105,8 @@ describe('deduplicação de candidatos de media playlist no popup', () => {
       source: 'network',
     };
 
-    const groups = groupCandidates([masterCandidate, mediaPlaylistCandidate]);
+    // SPEC-0027: a regra do YouTube saiu do core e chega pela porta `streamKey` (flavor local).
+    const groups = groupCandidates([masterCandidate, mediaPlaylistCandidate], { streamKey });
 
     expect(groups).toHaveLength(1);
     expect(groups[0]?.primary.id).toBe('c-yt-master');
