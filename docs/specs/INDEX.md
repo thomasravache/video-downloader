@@ -4,7 +4,7 @@
 
 ## Saúde
 
-- Validação (G0): **3 erro(s), 28 aviso(s)** — rode `spec_graph.py validate`
+- Validação (G0): **2 erro(s), 27 aviso(s)** — rode `spec_graph.py validate`
 - Specs: proposed 2, in-progress 1, implemented 23
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
@@ -53,7 +53,7 @@ Perfil: **padrao**
 |---|---|---|---|
 | SPEC-0001 | Fundação da extensão de download de vídeos | approved | 6/6 implementadas |
 | SPEC-0008 | Detector completo de vídeos: iframes, rede e HLS | implemented | 9/9 implementadas |
-| SPEC-0023 | Estabilizar detecção de vídeos e indicador da toolbar | implemented | 3/4 implementadas |
+| SPEC-0023 | Estabilizar detecção de vídeos e indicador da toolbar | implemented | 3/3 implementadas |
 
 ## Grafo de Dependências
 
@@ -61,13 +61,11 @@ Seta contínua: depende da implementação. Seta tracejada: consome contrato.
 
 ```mermaid
 flowchart LR
+  S0027["SPEC-0027<br/>Tirar a lógica de YouTube do core e che…"]:::inprogress
   S0028["SPEC-0028<br/>Alinhar o visual do popup ao mockup do …"]:::proposed
   S0029["SPEC-0029<br/>Ajustes menores do indicador e da recup…"]:::proposed
   subgraph E0001["SPEC-0001 · Fundação da extensão de download de vídeos"]
     S0007["SPEC-0007<br/>Endurecer seleção de flavor e tipar FLA…"]:::implemented
-  end
-  subgraph E0023["SPEC-0023 · Estabilizar detecção de vídeos e indicador da toolbar"]
-    S0027["SPEC-0027<br/>Tirar a lógica de YouTube do core e che…"]:::inprogress
   end
   S0007 --> S0027
   classDef proposed fill:#fef3c7,stroke:#d97706,color:#111
@@ -107,7 +105,7 @@ flowchart LR
 | [SPEC-0024](SPEC-0024-deteccao-estavel-entre-contas-e-paginas-falha-parcial-re-det.md) | Detecção estável entre contas e páginas: falha parcial, re-detecção, rede e service worker | full | fix | implemented | 2026-11-26 | SPEC-0023 | — | — |
 | [SPEC-0025](SPEC-0025-indicador-da-toolbar-confiavel-icones-no-manifesto-estado-pa.md) | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full | fix | implemented | 2026-11-26 | SPEC-0023 | SPEC-0024 | — |
 | [SPEC-0026](SPEC-0026-captura-de-rede-com-respostas-304-e-cota-do-storage-session.md) | Captura de rede com respostas 304 e cota do storage.session | lite | fix | implemented | 2026-12-09 | SPEC-0023 | — | — |
-| [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | fix | in-progress | 2026-12-09 | SPEC-0023 | SPEC-0007 | — |
+| [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | fix | in-progress | 2026-12-09 | — | SPEC-0007 | — |
 | [SPEC-0028](SPEC-0028-alinhar-o-visual-do-popup-ao-mockup-do-stitch.md) | Alinhar o visual do popup ao mockup do Stitch | full | feature | proposed | 2026-12-09 | — | — | — |
 | [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | proposed | 2026-12-11 | — | — | — |
 
