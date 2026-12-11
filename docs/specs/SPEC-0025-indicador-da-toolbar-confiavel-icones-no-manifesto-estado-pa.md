@@ -233,9 +233,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase final: Integração, entrega e documentação**
 - [x] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 12. Registro de Gates
 | Gate | Status | Evidência | Data |
@@ -261,31 +261,55 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 14. Relatório de Entrega
 
 ### O que foi entregue
+Correção dos oito defeitos do indicador da toolbar (I1–I8): o manifesto declara `icons` e `action.default_icon` nos dois flavors, então o ícone aparece desde a instalação; há um estado padrão global (cinza, sem badge) reaplicado a cada página carregada; o badge usa uma fonte só, `service.cardCount(tabId)`, que dá o mesmo número de cartões do popup, também para vídeos só do DOM e para masters HLS resolvidos; atualizações antigas são descartadas por geração da aba; o tooltip é `__MSG_extName__` (com " (local)"); falhas das APIs de `action` viram `action.update_failed`; o badge passa a `#4F46E5` (contraste ~6,3:1). Publicado em `v0.1.0-rc.11`.
 
 ### Como foi feito
+`buildManifest` em `wxt.config.ts` (hook `build:manifestGenerated`) declara ícones e título; `createActionIndicator` em `entrypoints/background/action-indicator.ts` ganhou `setDefault`, geração por aba, fila por aba e o log `action.update_failed`; `Service.cardCount` em `src/core/service.ts` reaproveita `mergeCandidates` → `hideRedundantCandidates` → `groupCandidates` do popup. Sem permissões nem dependências novas. TDD: red 4281f0a e da Emenda v2 (40671ed, 4633d38); green 6382d00, 44af638, ae01296; ajustes da revisão 3e122d4 e 1237a84. A Emenda v2 tirou o reinício do indicador do `onBeforeRequest` (só a troca de documento da SPEC-0024 reinicia) e passou a recontar depois do `resolveHls`.
 
 ### Prova de Correção
+G1 registrou a suíte vermelha pelos motivos certos em 4281f0a (CH-01 passando); a Emenda v2 teve o próprio red (40671ed, 4633d38) antes do green 3e122d4/1237a84. Depois da correção, os mesmos testes passam (G2 @ 1237a84, G5 @ a20e91e e nova execução na `main` @ 6d1f2e1).
 
 ### Verificação
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| CH-01 | indicador sem ActionPort ou com "No tab with id" não lança | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-01 | manifesto com `icons` ativos e `default_icon` cinza; PNGs existem | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-02 | `setDefault` cinza e sem badge, sem tabId | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-03 | conjuntos de ícone, badge e cor `#4F46E5` por contagem | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-04 | geração descarta atualização antiga; fila por aba | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-05 | `cardCount` = cartões do popup (DOM, agrupamento, groupKey) | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-06 | `action.update_failed` sem URL; "No tab" ignorado | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-07 | contraste do badge ≥ 4,5 | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-08 | `default_title` = `__MSG_extName__` | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-09 | DOM descartado quando a aba troca de documento durante o detect | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| IT-01 | build real: manifestos, PNGs e locale "(local)" | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| IT-02 | estado padrão na carga e reaplicação em `status: complete` | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| IT-03 | vídeo só do DOM mantém badge "1" ao trocar de aba | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| IT-04 | resposta da página anterior não pinta a página nova | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| IT-05 | 204, attachment e onBeforeRequest mantêm o badge; 200 html apaga | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| IT-06 | badge recontado depois de `resolveHls` (2 → 1) | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| CT-01 | contrato do indicador com ActionPort no formato do Chrome | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| E2E-01 | badge "1" com 1 cartão no popup; "" depois de navegar | PASS | G6 smoke `pnpm test:e2e` 86 passed @ 34c1aa1; CI release v0.1.0-rc.11 job smoke ✓ |
 
 ### Definição de Pronto
-- [ ] Todos os testes do plano passando e listados na Verificação
-- [ ] Todo comportamento do Mapa de Comportamentos coberto e verificado
-- [ ] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
-- [ ] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
-- [ ] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
-- [ ] Observabilidade e rollback prontos conforme o Plano de Rollout
-- [ ] Documentação raiz e CHANGELOG atualizados (G7)
-- [ ] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
-- [ ] Pendências registradas como novas specs (ou nenhuma)
+- [x] Todos os testes do plano passando e listados na Verificação
+- [x] Todo comportamento do Mapa de Comportamentos coberto e verificado
+- [x] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
+- [x] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
+- [x] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
+- [x] Observabilidade e rollback prontos conforme o Plano de Rollout
+- [x] Documentação raiz e CHANGELOG atualizados (G7)
+- [x] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
+- [x] Pendências registradas como novas specs (ou nenhuma)
 
 ### Deploy
+`v0.1.0-rc.11` pelo `release.yml` (run 48873602939): verify-version, build, flavor-guard, smoke e GitHub prerelease ✓ (zips `public` e `local`). O job `webstore` (STAGED_PUBLISH) aguarda a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-11: 86 passed (G6).
 
 ### Pendências
+- SPEC-0029 (proposta) — m1: teste para a troca do master HLS vindo do DOM em `lastDom`; m2: limpar `candidateTabs` na troca de documento.
+- SPEC-0028 (proposta) — ícones e popup alinhados ao mockup do Stitch, incluindo o contraste do ícone cinza na toolbar escura.
 
 ## 15. Emendas
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |

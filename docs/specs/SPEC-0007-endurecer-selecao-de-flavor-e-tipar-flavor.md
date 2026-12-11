@@ -59,9 +59,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase final: Integração, entrega e documentação**
 - [x] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
@@ -90,28 +90,35 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Preenchido no CLOSE (G7). Para status implemented o validate exige tudo preenchido, todo teste do plano com PASS + evidência e a Definição de Pronto marcada. -->
 
 ### O que foi entregue
+O build falha na origem quando `FLAVOR` diverge do modo (`FLAVOR inválido`), `import.meta.env.FLAVOR` é tipado como `'public' | 'local'` e o Vitest funciona com `FLAVOR=local` no ambiente. Publicado em `v0.1.0-rc.11`.
 
 ### Como foi feito
+`wxt.config.ts`: mapa `MODE_FLAVORS`, `envFlavor()` validado, `flavorFromEnv` comparando as duas fontes, alias do Vitest e `outDirTemplate` usando o flavor resolvido; novo `src/env.d.ts`. README documenta a regra. Sem dependências novas. TDD: red 1916aa3 e 65a4137 (Emenda 1), green c6e04af e 7fa14e5.
 
 ### Prova de Correção
-<!-- type fix: teste de regressão falhou antes (commit red + saída) e passa depois (commit green + execução). Outros tipos: "N/A". -->
+G1 registrou o red em 1916aa3; a Emenda 1 teve o red 65a4137 (Vitest quebrando na carga com `FLAVOR=local`) antes do green 7fa14e5. O Reviewer confirmou os dois builds divergentes saindo com erro e a suíte inteira passando com `FLAVOR=local` (G4 @ 3c6e1de).
 
 ### Verificação
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| UT-01 | FLAVOR e modo divergentes lançam `FLAVOR inválido`; coerentes devolvem o flavor | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-02 | Vitest carrega com `FLAVOR=local`; modo desconhecido segue o FLAVOR | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| IT-01 | `import.meta.env.FLAVOR` tipado: string do flavor compila, `number` falha | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
 
 ### Definição de Pronto
-- [ ] Teste de regressão falhou antes e passa depois da correção
-- [ ] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão existente mantido
-- [ ] Disponível no ambiente-alvo via pipeline (G6)
-- [ ] Documentação/CHANGELOG atualizados quando aplicável (G7)
-- [ ] Outras ocorrências registradas como novas specs (ou nenhuma)
+- [x] Teste de regressão falhou antes e passa depois da correção
+- [x] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão existente mantido
+- [x] Disponível no ambiente-alvo via pipeline (G6)
+- [x] Documentação/CHANGELOG atualizados quando aplicável (G7)
+- [x] Outras ocorrências registradas como novas specs (ou nenhuma)
 
 ### Deploy
+`v0.1.0-rc.11` pelo `release.yml` (run 48873602939): verify-version, build, flavor-guard, smoke e GitHub prerelease ✓ (zips `public` e `local`). O job `webstore` (STAGED_PUBLISH) aguarda a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-11: 86 passed (G6).
 
 ### Pendências
+- SPEC-0027 (aprovada) — tirar a lógica de YouTube do core e checar tipos nos dois flavors; dependia desta.
 
 ## 11. Emendas
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
