@@ -74,7 +74,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G2 Green | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  126.23s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 265 ms); coverage exit 0 (================================================================================) — 6365530 | 2026-12-11 |
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 6365530 | 2026-12-11 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 49c5fb0, 0 blocker/0 major; mutações confirmam que UT-01 e IT-01 guardam m1 e m2; 1 minor: detect em andamento na troca de documento pode recolocar entradas em candidateTabs — limitação aceita, registrada no Relatório — 49c5fb0 | 2026-12-11 |
-| G5 Integração & CI | PENDING | | |
+| G5 Integração & CI | PASS | build exit 0 (✔ Finished in 479 ms); test exit 0 (Duration  120.98s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  7.11s (tests 66%, transform 17%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m7:15PM[0m [32mINF[0m [1mno leaks found[0m) — 999fed5 | 2026-12-11 |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |

@@ -4,7 +4,7 @@
 
 ## Saúde
 
-- Validação (G0): **2 erro(s), 27 aviso(s)** — rode `spec_graph.py validate`
+- Validação (G0): **2 erro(s), 28 aviso(s)** — rode `spec_graph.py validate`
 - Specs: proposed 1, in-progress 2, implemented 23
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
