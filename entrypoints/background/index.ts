@@ -1,5 +1,6 @@
 import { providers } from 'virtual:providers';
 import { keyPolicy } from 'virtual:aes128-policy';
+import { streamKey } from 'virtual:stream-key';
 import { createDiagnostics } from '../../src/core/diagnostics';
 import { NetworkStore, replacesDocument } from '../../src/core/network';
 import { createService } from '../../src/core/service';
@@ -71,6 +72,7 @@ export default defineBackground(() => {
     network,
     playlists: createPlaylistFetcher(),
     ...(keyPolicy !== undefined && { keyPolicy }),
+    ...(streamKey !== undefined && { streamKey }),
     scripting: {
       async collectVideos(tabId) {
         const injections = await browser.scripting.executeScript({
