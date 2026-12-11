@@ -3,7 +3,7 @@ id: SPEC-0023
 title: Estabilizar detecção de vídeos e indicador da toolbar
 tier: epic
 type: feature
-status: approved
+status: implemented
 created: 2026-11-26
 depends_on: []
 adrs: [ADR-0001, ADR-0002, ADR-0007, ADR-0009, ADR-0012]
@@ -42,6 +42,7 @@ Fluxo ao final: `webRequest.onResponseStarted` → `classifyNetworkResponse` + `
 |---|---|---|---|---|---|---|
 | SPEC-0024 | Detecção estável entre contas e páginas: falha parcial, re-detecção, rede e service worker | full | fix | M | — | — |
 | SPEC-0025 | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full | fix | S | SPEC-0024 | — |
+| SPEC-0026 | Captura de rede com respostas 304 e cota do storage.session | lite | fix | S | — | — |
 
 ## 5. Estratégia de Entrega
 - **Ambientes:** como hoje: CI em todo PR; a release (`pnpm build` + artefatos `extension-{public,local}-<versão>.zip`) pelo pipeline de release; o dono instala o build `local` a partir do GitHub Releases.
@@ -56,11 +57,11 @@ Fluxo ao final: `webRequest.onResponseStarted` → `classifyNetworkResponse` + `
 - O polling do popup pode redesenhar a lista enquanto o usuário escolhe uma qualidade — mitigação: a seleção dos cartões que continuam na lista é mantida, e um job em andamento nunca é redesenhado (SPEC-0024 UT-10).
 
 ## 7. Critérios de Aceite do Épico
-- [ ] Um vídeo HLS que o player só pede depois de o popup estar aberto aparece sem reabrir o popup e é baixado como MP4 válido — SPEC-0024:E2E-01
-- [ ] A jornada de vídeo direto continua funcionando — SPEC-0024:E2E-02
-- [ ] A falha de um frame não esconde o vídeo capturado pela rede — SPEC-0024:IT-01
-- [ ] Requisições do service worker do site entram na aba da mesma origem — SPEC-0024:IT-04
-- [ ] O ícone ClipDrop está no manifesto dos dois flavors e o badge mostra o mesmo número do popup — SPEC-0025:E2E-01
+- [x] Um vídeo HLS que o player só pede depois de o popup estar aberto aparece sem reabrir o popup e é baixado como MP4 válido — SPEC-0024:E2E-01
+- [x] A jornada de vídeo direto continua funcionando — SPEC-0024:E2E-02
+- [x] A falha de um frame não esconde o vídeo capturado pela rede — SPEC-0024:IT-01
+- [x] Requisições do service worker do site entram na aba da mesma origem — SPEC-0024:IT-04
+- [x] O ícone ClipDrop está no manifesto dos dois flavors e o badge mostra o mesmo número do popup — SPEC-0025:E2E-01
 
 ## 8. Questões em Aberto
 - [x] Escopo de contas e sintoma — outras contas no mesmo site, flavor `local`, vídeo não detectado (Thomas Ravache, 2026-11-26)
@@ -74,6 +75,19 @@ Uma aprovação humana cobre o épico e as specs filhas apresentadas junto com e
 |---|---|---|---|---|---|---|---|---|
 
 ## 11. Relatório de Entrega
+O épico entregou a detecção estável entre contas e páginas (SPEC-0024, `v0.1.0-rc.10`), o indicador da toolbar confiável (SPEC-0025) e a captura de rede robusta a revalidação e à cota do `storage.session` (SPEC-0026, que veio como pendência da SPEC-0024), as duas últimas em `v0.1.0-rc.11`. Cada filha tem o próprio Relatório de Entrega com a verificação teste a teste.
+
+| Critério | Evidência |
+|---|---|
+| HLS pedido depois do popup aberto aparece e baixa MP4 válido | SPEC-0024:E2E-01 PASS (smoke rc.10 e rc.11) |
+| Jornada de vídeo direto preservada | SPEC-0024:E2E-02 PASS (smoke rc.10 e rc.11) |
+| Falha de frame não esconde o vídeo da rede | SPEC-0024:IT-01 PASS (`pnpm test:integration` 358 passed @ 6d1f2e1) |
+| Service worker atribuído à aba da mesma origem | SPEC-0024:IT-04 PASS (`pnpm test:integration` 358 passed @ 6d1f2e1) |
+| Ícone no manifesto dos dois flavors; badge = popup | SPEC-0025:E2E-01 PASS (smoke rc.11, 86 passed @ 34c1aa1) |
+
+**Deploy:** `v0.1.0-rc.10` (run 46006705356) e `v0.1.0-rc.11` (run 48873602939) pelo `release.yml`; o job `webstore` das duas aguarda a aprovação do environment `webstore` pelo dono.
+
+**Pendências:** SPEC-0029 (proposta, ajustes menores das revisões da SPEC-0025), SPEC-0027 (aprovada, YouTube fora do core) e SPEC-0028 (proposta, mockup do Stitch), todas fora deste épico.
 
 ## 12. Emendas
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |

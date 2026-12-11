@@ -4,7 +4,7 @@ title: Captura de rede com respostas 304 e cota do storage.session
 tier: lite
 type: fix
 user_facing: true
-status: in-progress
+status: implemented
 created: 2026-12-09
 parent: SPEC-0023
 depends_on: []
@@ -82,9 +82,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase final: Integração, entrega e documentação**
 - [x] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
@@ -96,9 +96,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 71466ad | 2026-12-09 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 71466ad, 0 blocker/0 major; achados da 1ª rodada corrigidos (Emenda 2); 1 minor: keepId pode tirar um manifesto em vez do candidato protegido (só na nova tentativa, com mais de 24 manifestos) — registrado no Relatório — 71466ad | 2026-12-09 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 435 ms); test exit 0 (Duration  78.74s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  5.54s (tests 69%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.5m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)); security_scan exit 0 ([90m6:25PM[0m [32mINF[0m [1mno leaks found[0m) — 91b0a32 | 2026-12-09 |
-| H2 Integração aprovada | PENDING | | |
-| G6 Deploy | PENDING | | |
-| G7 Pronto & Docs | PENDING | | |
+| H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e pedido de merge no chat em 2026-12-11; PR #46 mergeado com CI verde @ 9c1895e | 2026-12-11 |
+| G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.11 (run 48873602939): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 5e5a6dd | 2026-12-11 |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — de39a63 (árvore suja) | 2026-12-11 |
 
 ### Histórico de reprovações
 - G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ 6eb60aa — 1 major (retry de URL já vista grava lista cortada sem revisão), 3 minor; Emenda 2 — c5afbb7
@@ -113,28 +113,41 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Preenchido no CLOSE (G7). Para status implemented o validate exige tudo preenchido, todo teste do plano com PASS + evidência e a Definição de Pronto marcada. -->
 
 ### O que foi entregue
+Captura de rede robusta a revalidação e a cota: `classifyMedia` aceita 304 com as regras do 200; lista e revisão da aba são gravadas num único `setMany`; quando o `storage.session` recusa uma gravação (em `add` ou `update`), a store apaga as chaves de abas fechadas, corta a lista da aba para 25 (manifestos e o candidato atual ficam) e tenta de novo, sempre levando a revisão junto; se ainda falhar, registra `network.store_failed` com `retried: true` e o contador. `tabs.onReplaced` esquece a aba substituída. Publicado em `v0.1.0-rc.11`.
 
 ### Como foi feito
+`src/core/network.ts` (`classifyMedia`, `NetworkStore.writeList` com limpeza, corte e nova tentativa; `SessionStoragePort.setMany`/`openTabIds`), `src/core/service.ts` (contagem só para `NetworkStoreWriteError`), `src/core/diagnostics.ts` (contador) e `entrypoints/background/index.ts` (`forgetTab` em `onRemoved` e `onReplaced`), seguindo a referência `NetworkStore` da SPEC-0010/0024. Sem permissões nem dependências novas. TDD: caracterização ee9a311, scaffold 75cd14a, red 10fec3e, 0dc1833 e a546eed (Emenda 2), green 6eb60aa e 20bbb77.
 
 ### Prova de Correção
-<!-- type fix: teste de regressão falhou antes (commit red + saída) e passa depois (commit green + execução). Outros tipos: "N/A". -->
+G1 registrou o red em 0dc1833 com CH-01 passando. Achado do E2E-01: numa revalidação condicional o Chrome entrega à extensão 200 com `fromCache: true`, não 304, e o teste passou antes da correção; aceitar 304 ficou como robustez, como a spec previa. Os defeitos reais eram a gravação em dois passos, a falta de reação à cota e as chaves órfãs de `onReplaced`: os testes UT-02..05 e IT-01 falhavam antes e passam depois (G2 @ 71466ad, G5 @ 91b0a32, `main` @ 6d1f2e1).
 
 ### Verificação
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| CH-01 | eviction (manifesto + 49 `file` recentes) e `forget` preservados | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-01 | 304 aceito para `.m3u8`/`.mp4`; 204/301/403/404/500 descartados | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-02 | lista e revisão no mesmo `set`; falha não muda nenhuma | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-03 | cota: limpa órfãos, corta para 25, nova tentativa, log sem URL | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-04 | nova tentativa leva a revisão (URL já vista) e `update` também se recupera | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| UT-05 | sem `setMany`, revisão antes da lista; contador só após nova tentativa | PASS | `pnpm test` 681 passed @ 6d1f2e1 |
+| IT-01 | `onReplaced` apaga as chaves da aba antiga; 304 de `.m3u8` vira candidato | PASS | `pnpm test:integration` 358 passed @ 6d1f2e1 |
+| E2E-01 | HLS revalidado pelo cache aparece no popup | PASS | G6 smoke `pnpm test:e2e` 86 passed @ 34c1aa1; CI release v0.1.0-rc.11 job smoke ✓ |
 
 ### Definição de Pronto
-- [ ] Teste de regressão falhou antes e passa depois da correção
-- [ ] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão existente mantido
-- [ ] Disponível no ambiente-alvo via pipeline (G6)
-- [ ] Documentação/CHANGELOG atualizados quando aplicável (G7)
-- [ ] Outras ocorrências registradas como novas specs (ou nenhuma)
+- [x] Teste de regressão falhou antes e passa depois da correção
+- [x] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão existente mantido
+- [x] Disponível no ambiente-alvo via pipeline (G6)
+- [x] Documentação/CHANGELOG atualizados quando aplicável (G7)
+- [x] Outras ocorrências registradas como novas specs (ou nenhuma)
 
 ### Deploy
+`v0.1.0-rc.11` pelo `release.yml` (run 48873602939): verify-version, build, flavor-guard, smoke e GitHub prerelease ✓ (zips `public` e `local`). O job `webstore` (STAGED_PUBLISH) aguarda a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-11: 86 passed (G6).
 
 ### Pendências
+- Minor do G4 sem mudança de código: o `keepId` da nova tentativa protege o candidato atual também na ordem D5, então, quando ele é o único `file`, sai um manifesto no lugar dele (só no caminho de corte, com mais de 24 manifestos na aba). Fica documentado aqui.
+- SPEC-0029 (proposta) — ajustes menores do indicador (SPEC-0025).
 
 ## 11. Emendas
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->

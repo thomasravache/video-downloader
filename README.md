@@ -37,6 +37,7 @@ pnpm build        # gera os dois flavors em .output/
 
 O flavor é definido pela variável `FLAVOR` (`public` | `local`) e exposto como `import.meta.env.FLAVOR`.
 (O Vite proíbe o nome de modo `local`, por isso os scripts usam `FLAVOR=... wxt --mode ...`.)
+`FLAVOR` e o modo precisam concordar (`public` com `--mode public`, `local` com `--mode flavor-local`): se divergirem, o build falha com `FLAVOR inválido`.
 
 ## Instalar o build local (sem Web Store)
 
