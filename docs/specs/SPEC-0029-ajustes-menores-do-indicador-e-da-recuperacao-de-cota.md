@@ -1,0 +1,110 @@
+---
+id: SPEC-0029
+title: Ajustes menores do indicador e da recuperação de cota
+tier: lite
+type: fix
+user_facing: false
+status: proposed
+created: 2026-12-11
+parent:
+depends_on: []
+consumes_contract: []
+touches: [entrypoints/background/index.ts, src/core/service.ts, tests/**]
+adrs: []
+external: []
+size: S
+approved_by:
+approved_at:
+---
+
+# SPEC-0029 — Ajustes menores do indicador e da recuperação de cota
+
+<!-- Tier lite: bug fix ou mudança pequena, um módulo, sem mudança de contrato público, tamanho S. type: fix | feature | refactor. user_facing: true se o defeito aparece numa jornada do usuário (o teste de regressão deveria ser E2E). Se qualquer condição falhar, use o tier full. Substitua todos os marcadores com chaves duplas. -->
+
+## 1. Problema
+Dois achados `minor` da revisão independente da SPEC-0025 (G4, 2ª rodada, @ 1237a84), aceitos para não segurar a entrega:
+- **m1** — Quando um master HLS que veio do DOM é resolvido, `resolveHls` troca o candidato no último resultado de DOM da aba (`src/core/service.ts`, bloco "A contagem de cartões (SPEC-0025) agrupa pelo candidato resolvido"). Esse caminho funciona, mas nenhum teste o exercita: uma regressão ali voltaria a deixar o badge diferente do popup sem nenhum teste falhar.
+- **m2** — O mapa `candidateTabs` em `entrypoints/background/index.ts` guarda a aba de cada candidato entregue ao popup e só é limpo quando a aba é fechada ou substituída (`forgetTab`). Numa aba que fica aberta e navega muito, ele cresce sem limite durante a vida do service worker.
+
+## 2. Causa Raiz
+- m1: o UT-09 e o IT-06 da SPEC-0025 cobrem o descarte por troca de documento e a recontagem de um master vindo da rede, mas não um master vindo só do DOM.
+- m2: a limpeza de `candidateTabs` só acontece em `forgetTab`; a troca de documento (que apaga a lista da aba, SPEC-0024) não remove as entradas da aba.
+
+## 3. Mudança Proposta
+1. m1: só teste novo (UT-01); o código atual fica, salvo se o teste revelar defeito.
+2. m2: na troca de documento da aba (o mesmo ponto que reinicia a geração do indicador), as entradas de `candidateTabs` daquela aba são removidas, como já faz `forgetTab`.
+
+**NÃO muda:** contrato do indicador, contagem de cartões, mensagens do popup, formato do `storage.session`.
+
+**Padrão seguido:** `forgetTab` em `entrypoints/background/index.ts`; `cardCount`/`lastDom` em `src/core/service.ts` (SPEC-0025).
+
+**Rollback:** revert do commit.
+
+**Outras ocorrências:** Nenhuma. O achado `minor` da SPEC-0026 (o `keepId` da nova tentativa pode tirar um manifesto em vez do candidato protegido) é só de documentação e ficou registrado no Relatório de Entrega dela.
+
+## 4. Plano de Testes (TDD)
+<!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0029:<ID>`. Modo privado: sem tag no código; aponte o teste no fim da linha com `→ caminho::nome` (ex.: `→ tests/test_soma.py::test_soma`). Categoria sem teste: "N/A — motivo" SEM ID. -->
+- Caracterização: N/A — área já coberta pelos testes da SPEC-0025.
+- **UT-01** — Dado um master HLS que só o DOM da aba 7 encontrou e o `cardCount(7)` = 1, quando `resolveHls` o resolve num master com uma variante, então o último DOM da aba guarda o candidato resolvido e `cardCount(7)` continua 1 (igual ao popup).
+- **IT-01** — Background com `fakeBrowser`: depois de um `detect` na aba 7 e de uma troca de documento (`onResponseStarted` `main_frame` 200 `text/html`), um `resolveHls` com o id de um candidato antigo não encontra aba (o mapa não guarda mais a entrada) e não altera o badge.
+
+## 5. Questões em Aberto
+<!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
+Nenhuma
+
+## 6. Aprovação (H1)
+Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado".
+
+## 7. Checklist de Implementação
+<!-- Preenchido na fase PLAN, após a aprovação. -->
+
+## 8. Registro de Gates
+<!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
+| Gate | Status | Evidência | Data |
+|---|---|---|---|
+| G0 Spec | PASS | validate: 0 erro(s) — 6d1f2e1 | 2026-12-11 |
+| G1 Red | PENDING | | |
+| G2 Green | PENDING | | |
+| G3 Arquitetura | PENDING | | |
+| G4 Review | PENDING | | |
+| G5 Integração & CI | PENDING | | |
+| H2 Integração aprovada | PENDING | | |
+| G6 Deploy | PENDING | | |
+| G7 Pronto & Docs | PENDING | | |
+
+## 9. Registro de Impedimentos
+<!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
+| ID | Aberto em | Fase/Gate | Tipo | Descrição | Tentativas | Responsável | Resolução | Fechado em |
+|---|---|---|---|---|---|---|---|---|
+
+## 10. Relatório de Entrega
+<!-- Preenchido no CLOSE (G7). Para status implemented o validate exige tudo preenchido, todo teste do plano com PASS + evidência e a Definição de Pronto marcada. -->
+
+### O que foi entregue
+
+### Como foi feito
+
+### Prova de Correção
+<!-- type fix: teste de regressão falhou antes (commit red + saída) e passa depois (commit green + execução). Outros tipos: "N/A". -->
+
+### Verificação
+| Teste | Comportamento | Resultado | Evidência |
+|---|---|---|---|
+
+### Definição de Pronto
+- [ ] Teste de regressão falhou antes e passa depois da correção
+- [ ] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
+- [ ] Review independente sem achados blocker/major (G4)
+- [ ] Padrão existente mantido
+- [ ] Disponível no ambiente-alvo via pipeline (G6)
+- [ ] Documentação/CHANGELOG atualizados quando aplicável (G7)
+- [ ] Outras ocorrências registradas como novas specs (ou nenhuma)
+
+### Deploy
+
+### Pendências
+
+## 11. Emendas
+<!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
+| Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
+|---|---|---|---|---|---|

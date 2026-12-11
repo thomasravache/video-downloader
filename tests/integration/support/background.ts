@@ -26,6 +26,9 @@
  *    UM documento por perfil (createDocument com um aberto rejeita, como no Chrome) e expõem
  *    `bg.offscreen.isOpen()`. `restart()` não fecha o documento offscreen (só o service worker some).
  *    O comportamento do documento (executar o job) é de tests/integration/support/offscreen.ts.
+ *  - (SPEC-0026) o fake do WXT não implementa `tabs.onReplaced` (addListener lança): o harness o substitui
+ *    por um evento que captura os listeners; `replaceTab(added, removed)` os chama com
+ *    `(addedTabId, removedTabId)`, como o Chrome. `restart()` remove esses listeners também.
  */
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { expect, vi } from 'vitest';
@@ -120,6 +123,37 @@ export interface NetworkHarness {
     url: string,
     options?: { statusCode?: number; headers?: Record<string, string> },
   ): Promise<void>;
+}
+
+/** `tabs.onReplaced` com a assinatura do Chrome: `(addedTabId, removedTabId)`. */
+export interface TabReplacedEvent {
+  listeners: ((addedTabId: number, removedTabId: number) => unknown)[];
+  emit(addedTabId: number, removedTabId: number): Promise<void>;
+}
+
+function installTabReplacedStub(): TabReplacedEvent {
+  const listeners: TabReplacedEvent['listeners'] = [];
+  const event = {
+    listeners,
+    addListener: (callback: TabReplacedEvent['listeners'][number]) => {
+      listeners.push(callback);
+    },
+    removeListener: (callback: TabReplacedEvent['listeners'][number]) => {
+      const index = listeners.indexOf(callback);
+      if (index >= 0) {
+        listeners.splice(index, 1);
+      }
+    },
+    hasListener: (callback: TabReplacedEvent['listeners'][number]) => listeners.includes(callback),
+    hasListeners: () => listeners.length > 0,
+    async emit(addedTabId: number, removedTabId: number) {
+      await Promise.all(listeners.map((listener) => listener(addedTabId, removedTabId)));
+      // Dá tempo a gravações assíncronas disparadas sem await pelo listener.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    },
+  };
+  Object.defineProperty(fakeBrowser.tabs, 'onReplaced', { configurable: true, value: event });
+  return event;
 }
 
 function installWebRequestStub(): { responseStarted: CapturedEvent; beforeRequest: CapturedEvent } {
@@ -250,6 +284,10 @@ export interface BackgroundHarness {
   offscreen: OffscreenDocumentHarness;
   /** `downloads.onChanged` simulado (SPEC-0012). */
   downloadEvents: DownloadEventsHarness;
+  /** SPEC-0026: `tabs.onReplaced` simulado. */
+  tabReplaced: TabReplacedEvent;
+  /** SPEC-0026: dispara `tabs.onReplaced(addedTabId, removedTabId)`. */
+  replaceTab(addedTabId: number, removedTabId: number): Promise<void>;
 }
 
 export interface StartOptions {
@@ -302,6 +340,7 @@ export function startBackground(options: StartOptions = {}): BackgroundHarness {
   const stub = installWebRequestStub();
   const downloadEvents = installDownloadsChangedStub();
   const offscreen = installOffscreenStub();
+  const tabReplaced = installTabReplacedStub();
   const dnr = options.dnr === true ? installDnr() : undefined;
   background.main();
 
@@ -413,6 +452,7 @@ export function startBackground(options: StartOptions = {}): BackgroundHarness {
     stub.responseStarted.registrations.length = 0;
     stub.beforeRequest.registrations.length = 0;
     downloadEvents.event.registrations.length = 0;
+    tabReplaced.listeners.length = 0;
     background.main();
   }
 
@@ -430,5 +470,7 @@ export function startBackground(options: StartOptions = {}): BackgroundHarness {
     restart,
     offscreen,
     downloadEvents,
+    tabReplaced,
+    replaceTab: (addedTabId, removedTabId) => tabReplaced.emit(addedTabId, removedTabId),
   };
 }

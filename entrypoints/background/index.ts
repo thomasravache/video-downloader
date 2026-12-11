@@ -40,6 +40,10 @@ export default defineBackground(() => {
     set: (key, value) => browser.storage.session.set({ [key]: value }),
     remove: (key) => browser.storage.session.remove(key),
     keys: async () => Object.keys(await browser.storage.session.get(null)),
+    // SPEC-0026: lista e revisão da aba numa só gravação (atômica).
+    setMany: (items) => browser.storage.session.set(items),
+    openTabIds: async () =>
+      (await browser.tabs.query({})).flatMap((tab) => (tab.id === undefined ? [] : [tab.id])),
   });
   // Contexto de requisição da página (SPEC-0016): só o flavor local tem a permissão
   // `declarativeNetRequestWithHostAccess`; sem a API (public) não há repetição com contexto.
@@ -199,7 +203,7 @@ export default defineBackground(() => {
     }
   }
 
-  browser.tabs.onRemoved.addListener((tabId) => {
+  const forgetTab = (tabId: number): void => {
     for (const [id, owner] of candidateTabs) {
       if (owner === tabId) {
         candidateTabs.delete(id);
@@ -209,7 +213,18 @@ export default defineBackground(() => {
     void service.forgetNetwork(tabId);
     // A nova geração descarta as atualizações em andamento da aba fechada.
     void indicator.resetForTab(tabId);
+  };
+  browser.tabs.onRemoved.addListener((tabId) => {
+    forgetTab(tabId);
   });
+  // SPEC-0026: aba pré-renderizada/trocada: a antiga some como se fosse fechada.
+  try {
+    browser.tabs.onReplaced.addListener((_addedTabId, removedTabId) => {
+      forgetTab(removedTabId);
+    });
+  } catch {
+    // Ignora erro se onReplaced não estiver implementado
+  }
 
   // SPEC-0025 (I2): o Chrome apaga o ícone e o badge da aba quando a página carrega; reaplica.
   browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
