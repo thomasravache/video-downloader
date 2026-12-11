@@ -58,8 +58,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
 - [x] Red: UT-01 e IT-01 (UT-01 pode passar já, por ser só cobertura; IT-01 falha pelo mapa que não é limpo)
-- [ ] Green: limpar `candidateTabs` da aba na troca de documento
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Green: limpar `candidateTabs` da aba na troca de documento
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
 - [ ] Review independente (G4)
 - [ ] Integração + CI verde (G5) e aprovação (H2)
 - [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
@@ -71,8 +71,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 6d1f2e1 | 2026-12-11 |
 | G1 Red | PASS | MANUAL: verify G1: PASS (red c3fb565 antes do green; red só em tests/**); `vitest --project integration tests/integration/background-candidate-tabs.test.ts` @ c3fb565: 1 falha — SPEC-0029:IT-01 "expected [ { tabId: 1, text: '' } ] to deeply equal []" (candidateTabs não limpo); UT-01 é teste de cobertura e passa (mutação no lastDom o reprova: expected 2 to be 1) | 2026-12-11 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G2 Green | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  126.23s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 265 ms); coverage exit 0 (================================================================================) — 6365530 | 2026-12-11 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 6365530 | 2026-12-11 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
