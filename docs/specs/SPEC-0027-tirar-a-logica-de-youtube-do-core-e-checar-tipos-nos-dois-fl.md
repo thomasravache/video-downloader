@@ -186,11 +186,11 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [ ] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Porta e módulo do YouTube**
-- [ ] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
+- [x] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
 - [ ] Green: `StreamKeyFn` no core, `src/youtube/stream-key.ts`, `virtual:stream-key`, injeção no background e no popup
 
 **Fase 2: Guardas e typecheck**
-- [ ] Red: UT-04, UT-05, IT-01, IT-03 falhando pelo motivo certo
+- [x] Red: UT-04, UT-05, IT-01, IT-03 falhando pelo motivo certo
 - [ ] Green: regra do dependency-cruiser, varredura do core, `flavor-guard`, scripts `typecheck:public`/`typecheck:local`
 - [ ] Validar: build + suíte completa + arquitetura (G2/G3) + E2E-01 nos dois flavors
 
@@ -205,7 +205,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — a8b7f60 | 2026-12-09 |
-| G1 Red | FAIL | verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0027:E2E-01 — 892641c | 2026-12-11 |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯) — c8ebd44 | 2026-12-11 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
@@ -216,6 +216,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ### Histórico de reprovações
 - G1 FAIL 2026-12-11 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0027:E2E-01 — 892641c
+- G1 PASS 2026-12-11 — depois de 1 reprovação(ões)
 
 ## 13. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
