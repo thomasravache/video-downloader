@@ -187,12 +187,12 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase 1: Porta e módulo do YouTube**
 - [x] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
-- [ ] Green: `StreamKeyFn` no core, `src/youtube/stream-key.ts`, `virtual:stream-key`, injeção no background e no popup
+- [x] Green: `StreamKeyFn` no core, `src/youtube/stream-key.ts`, `virtual:stream-key`, injeção no background e no popup
 
 **Fase 2: Guardas e typecheck**
 - [x] Red: UT-04, UT-05, IT-01, IT-03 falhando pelo motivo certo
-- [ ] Green: regra do dependency-cruiser, varredura do core, `flavor-guard`, scripts `typecheck:public`/`typecheck:local`
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3) + E2E-01 nos dois flavors
+- [x] Green: regra do dependency-cruiser, varredura do core, `flavor-guard`, scripts `typecheck:public`/`typecheck:local`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3) + E2E-01 nos dois flavors
 
 **Fase final: Integração, entrega e documentação**
 - [ ] Review independente (G4)
@@ -206,8 +206,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — a8b7f60 | 2026-12-09 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯) — c8ebd44 | 2026-12-11 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G2 Green | PASS | build exit 0 (✔ Finished in 479 ms); test exit 0 (Duration  120.52s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 251 ms); coverage exit 0 (================================================================================) — 12179a5 | 2026-12-11 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 12179a5 | 2026-12-11 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
