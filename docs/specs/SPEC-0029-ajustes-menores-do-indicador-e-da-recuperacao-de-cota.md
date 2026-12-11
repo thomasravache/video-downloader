@@ -45,8 +45,8 @@ Dois achados `minor` da revisão independente da SPEC-0025 (G4, 2ª rodada, @ 12
 ## 4. Plano de Testes (TDD)
 <!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0029:<ID>`. Modo privado: sem tag no código; aponte o teste no fim da linha com `→ caminho::nome` (ex.: `→ tests/test_soma.py::test_soma`). Categoria sem teste: "N/A — motivo" SEM ID. -->
 - Caracterização: N/A — área já coberta pelos testes da SPEC-0025.
-- **UT-01** — Dado um master HLS que só o DOM da aba 7 encontrou e o `cardCount(7)` = 1, quando `resolveHls` o resolve num master com uma variante, então o último DOM da aba guarda o candidato resolvido e `cardCount(7)` continua 1 (igual ao popup).
-- **IT-01** — Background com `fakeBrowser`: depois de um `detect` na aba 7 e de uma troca de documento (`onResponseStarted` `main_frame` 200 `text/html`), um `resolveHls` com o id de um candidato antigo não encontra aba (o mapa não guarda mais a entrada) e não altera o badge.
+- **UT-01** — Dado um master HLS que só o DOM da aba 7 encontrou (provider de teste, já que o `generic` só gera `file` pelo DOM) e o `cardCount(7)` = 1, quando `resolveHls` o resolve num master com uma variante e depois a playlist dessa variante aparece na rede da aba, então `cardCount(7)` continua 1 (igual ao popup), o que só vale se o último DOM da aba guarda o candidato resolvido.
+- **IT-01** — Background com `fakeBrowser`: depois de um `detect` na aba e de uma troca de documento (`onResponseStarted` `main_frame` 200 `text/html`), um `resolveHls` com o id de um candidato antigo não gera nenhuma chamada de `action` (`setBadgeText`/`setIcon`) para a aba, porque o mapa não guarda mais a entrada.
 
 ## 5. Questões em Aberto
 <!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
@@ -57,7 +57,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
-- [ ] Red: UT-01 e IT-01 (UT-01 pode passar já, por ser só cobertura; IT-01 falha pelo mapa que não é limpo)
+- [x] Red: UT-01 e IT-01 (UT-01 pode passar já, por ser só cobertura; IT-01 falha pelo mapa que não é limpo)
 - [ ] Green: limpar `candidateTabs` da aba na troca de documento
 - [ ] Validar: build + suíte completa + arquitetura (G2/G3)
 - [ ] Review independente (G4)
@@ -115,3 +115,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 | 2026-12-11 | UT-01 ganha o passo em que a playlist da variante aparece na rede (sem ele o teste passa com ou sem a troca no último DOM) e usa provider de teste; IT-01 observa a ausência de chamadas de `action` para a aba (o texto do badge é '' nos dois casos) | Ambiguidades levantadas pelo Test-writer no red (c3fb565) | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |

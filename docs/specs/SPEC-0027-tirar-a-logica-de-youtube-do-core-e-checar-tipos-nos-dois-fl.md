@@ -6,7 +6,7 @@ type: fix
 user_facing: false
 status: in-progress
 created: 2026-12-09
-parent: SPEC-0023
+parent:
 depends_on: [SPEC-0007]
 consumes_contract: []
 contract_version: 2
