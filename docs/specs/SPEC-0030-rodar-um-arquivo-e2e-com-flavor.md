@@ -52,8 +52,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
 - [x] Red: UT-01 falhando pelo motivo certo
-- [ ] Green: `--project=<flavor>` como um argumento só
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Green: `--project=<flavor>` como um argumento só
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
 - [ ] Review independente (G4)
 - [ ] Integração + CI verde (G5) e aprovação (H2)
 - [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
@@ -65,8 +65,8 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 864b819 | 2026-12-11 |
 | G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯) — 39a36f7 | 2026-12-11 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G2 Green | PASS | build exit 0 (✔ Finished in 453 ms); test exit 0 (Duration  91.14s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 248 ms); coverage exit 0 (================================================================================) — 3eb749c | 2026-12-11 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (67 modules, 146 dependencies cruised)) — 3eb749c | 2026-12-11 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
