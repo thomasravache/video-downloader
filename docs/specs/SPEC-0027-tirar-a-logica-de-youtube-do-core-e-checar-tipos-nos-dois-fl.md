@@ -140,7 +140,7 @@ interface ServiceDeps { /* atuais + */ streamKey?: StreamKeyFn } // cardCount us
 ## 7. Artefato B — Plano de Testes (TDD)
 
 ### 7.1 Testes de Caracterização
-- **CH-01** — Dado o `groupCandidates` atual com um master googlevideo e a playlist `itag/313` do mesmo `id`, quando agrupa, então devolve um cartão com a playlist relacionada. (guarda: passa antes da mudança)
+- **CH-01** — Dado o `groupCandidates` com um master googlevideo e a playlist `itag/313` do mesmo `id` (com o `streamKey` do YouTube injetado assim que o scaffold existe), quando agrupa, então devolve um cartão com a playlist relacionada. (guarda: passa antes e depois da mudança)
 
 ### 7.2 Testes Unitários
 - **UT-01** — Dado `groupCandidates(c, { streamKey })` com o `streamKey` de `src/youtube/stream-key.ts`, quando recebe master googlevideo + playlist `itag/313`, então devolve um cartão (SPEC-0020:UT-02 migrado).
@@ -152,13 +152,13 @@ interface ServiceDeps { /* atuais + */ streamKey?: StreamKeyFn } // cardCount us
 ### 7.3 Testes de Integração
 - **IT-01** — `pnpm build` real (fixture `build-artifacts`): nenhum arquivo de `.output/chrome-mv3-public` contém `googlevideo` nem `VD_YOUTUBE_LOCAL_ONLY`; o `chrome-mv3-local` contém `VD_YOUTUBE_LOCAL_ONLY`.
 - **IT-02** — Background com `fakeBrowser` e `streamKey` injetado: master googlevideo + playlist `itag` capturados na rede dão `cardCount` 1 e badge "1".
-- **IT-03** — `pnpm typecheck` roda os dois flavors (a saída cita `flavor-local`) e, com um arquivo temporário que usa errado um tipo só do `local` (`virtual:stream-key` atribuído a `number`), falha.
+- **IT-03** — `pnpm typecheck` roda os dois flavors (a saída cita `flavor-local`, prova de que o flavor `local` rodou) e, com um arquivo temporário que usa errado o tipo de `virtual:stream-key` (atribuído a `number`), falha.
 
 ### 7.4 Testes de Contrato
 - N/A — a porta `StreamKeyFn` é interna; UT-01 e UT-02 cobrem os dois lados.
 
 ### 7.5 Testes E2E
-- **E2E-01** — [jornada: baixar-hls] A jornada `e2e/journeys/hls-youtube.spec.ts` continua passando nos dois flavors (fixture local com áudio separado). Atualização do E2E existente só se a importação mudar.
+- **E2E-01** — [jornada: baixar-hls] A jornada `e2e/journeys/hls-youtube.spec.ts` continua passando nos dois flavors (fixture local com áudio separado). O teste existente ganha a tag `SPEC-0027:E2E-01`; o corpo só muda se a importação mudar.
 
 ### 7.6 Outros
 - N/A — guardas de bundle cobertos por IT-01 e UT-05.
@@ -262,3 +262,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda. Mudou o contrato? Incremente `contract_version` e rode `spec_graph.py impacted SPEC-0027`. -->
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 (escopo do plano de testes) | 2026-12-11 | CH-01 injeta o `streamKey` do YouTube para valer antes e depois; IT-03 prova o flavor `local` pela menção a `flavor-local` (o tipo de `virtual:stream-key` é o mesmo nos dois); E2E-01 recebe a tag no teste existente | Ambiguidades levantadas pelo Test-writer no red (892641c) e G1 FAIL por falta da tag do E2E-01 | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
