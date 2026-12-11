@@ -135,3 +135,4 @@ root_docs:
 changelog: CHANGELOG.md
 # Itens extras de Definição de Pronto do projeto, anexados a cada spec no PLAN.
 dod_extra: []
+sdd_version: "2026.11.11"
