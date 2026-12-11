@@ -183,7 +183,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 11. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Porta e módulo do YouTube**
 - [x] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
