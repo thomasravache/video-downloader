@@ -8,6 +8,16 @@ Cada entrada cita a spec de origem (`SPEC-NNNN`); gere-as com `spec_graph.py rep
 
 ## [Unreleased]
 
+## [0.1.0-rc.11] - 2026-12-11
+
+### Fixed
+- O ícone da extensão aparece na toolbar desde a instalação, com estado padrão e dica traduzida, e o número no badge passa a ser o mesmo número de cartões do popup, também em downloads e em vídeos HLS (SPEC-0025)
+- Respostas 304 da rede passam a ser capturadas; quando o `storage.session` enche, a lista limpa as abas fechadas, corta os itens mais antigos e tenta gravar de novo, sempre avisando o popup; abas substituídas pelo navegador deixam de acumular dados (SPEC-0026)
+- O build falha quando `FLAVOR` diverge do modo, `FLAVOR` passa a ser tipado e o Vitest funciona com `FLAVOR=local` (SPEC-0007)
+
+### Security
+- `cross-spawn` transitivo fixado em 7.1.2
+
 ## [0.1.0-rc.10] - 2026-11-27
 
 ### Fixed
