@@ -97,7 +97,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 71466ad, 0 blocker/0 major; achados da 1ª rodada corrigidos (Emenda 2); 1 minor: keepId pode tirar um manifesto em vez do candidato protegido (só na nova tentativa, com mais de 24 manifestos) — registrado no Relatório — 71466ad | 2026-12-09 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 435 ms); test exit 0 (Duration  78.74s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  5.54s (tests 69%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.5m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)); security_scan exit 0 ([90m6:25PM[0m [32mINF[0m [1mno leaks found[0m) — 91b0a32 | 2026-12-09 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e pedido de merge no chat em 2026-12-11; PR #46 mergeado com CI verde @ 9c1895e | 2026-12-11 |
-| G6 Deploy | PENDING | | |
+| G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.11 (run 48873602939): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 5e5a6dd | 2026-12-11 |
 | G7 Pronto & Docs | PENDING | | |
 
 ### Histórico de reprovações
