@@ -94,12 +94,33 @@ export function suffixLocalNames(outDir: string): void {
   }
 }
 
+/** Modos do WXT que identificam um flavor (o Vite proíbe o modo "local"; usa-se `flavor-local`). */
+const MODE_FLAVORS: Readonly<Record<string, Flavor>> = {
+  public: 'public',
+  'flavor-local': 'local',
+};
+
+/** O flavor da variável FLAVOR, validado; `undefined` quando ela não está definida. */
+function envFlavor(): Flavor | undefined {
+  const env = process.env['FLAVOR'];
+  return env === undefined ? undefined : resolveFlavor(env);
+}
+
 /**
  * O Vite proíbe o modo "local" (conflita com .env.local), então o flavor vem da variável FLAVOR
- * (definida pelos scripts do package.json); sem ela, o próprio modo do WXT é o flavor.
+ * (definida pelos scripts do package.json); sem ela, o próprio modo do WXT é o flavor. Se FLAVOR e
+ * um modo conhecido divergem, o build falha (SPEC-0007): nome e saída não podem contradizer o modo.
  */
 export function flavorFromEnv(mode: string): Flavor {
-  return resolveFlavor(process.env['FLAVOR'] ?? mode);
+  const flavor = envFlavor();
+  if (flavor === undefined) {
+    return resolveFlavor(mode);
+  }
+  const modeFlavor = MODE_FLAVORS[mode];
+  if (modeFlavor !== undefined && modeFlavor !== flavor) {
+    throw new Error(`FLAVOR inválido: FLAVOR=${flavor} diverge do modo "${mode}" (${modeFlavor})`);
+  }
+  return flavor;
 }
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
@@ -160,27 +181,28 @@ export function legalCommentsPlugin(root: string = ROOT) {
   };
 }
 
-function registryOptions(mode: string) {
+function registryOptions(flavor: Flavor) {
   const extraDir = process.env['PROVIDERS_EXTRA_DIR'];
   return {
     root: ROOT,
-    flavor: flavorFromEnv(mode),
+    flavor,
     ...(extraDir !== undefined && extraDir !== '' && { extraDir }),
   };
 }
 
 export default defineConfig({
   manifestVersion: 3,
-  // O Vitest não aplica os plugins do `vite` abaixo: lá `virtual:providers` vira um alias.
+  // O Vitest não aplica os plugins do `vite` abaixo: lá `virtual:providers` vira um alias, com o
+  // flavor de FLAVOR (padrão public), sem passar por um modo fixo que poderia divergir (SPEC-0007).
   alias:
     process.env['VITEST'] && !process.argv.includes('build')
       ? {
-          'virtual:providers': writeRegistryModule(registryOptions('public')),
+          'virtual:providers': writeRegistryModule(registryOptions(envFlavor() ?? 'public')),
           'virtual:aes128-policy': writeAes128PolicyModule({ root: ROOT, flavor: 'local' }),
           'virtual:aes128-decrypt': writeAes128DecryptModule({ root: ROOT, flavor: 'local' }),
         }
       : {},
-  outDirTemplate: `{{browser}}-mv{{manifestVersion}}-${process.env['FLAVOR'] ?? '{{mode}}'}`,
+  outDirTemplate: `{{browser}}-mv{{manifestVersion}}-${envFlavor() ?? '{{mode}}'}`,
   manifest: ({ mode }) => {
     const { manifest_version: _ignored, ...rest } = buildManifest(flavorFromEnv(mode));
     return rest;
@@ -190,7 +212,7 @@ export default defineConfig({
       'import.meta.env.FLAVOR': JSON.stringify(flavorFromEnv(mode)),
     },
     plugins: [
-      providersPlugin(registryOptions(mode)),
+      providersPlugin(registryOptions(flavorFromEnv(mode))),
       aes128Plugin({ flavor: flavorFromEnv(mode), root: ROOT }),
       legalCommentsPlugin(),
     ],

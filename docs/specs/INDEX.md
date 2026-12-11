@@ -5,7 +5,7 @@
 ## Saúde
 
 - Validação (G0): **3 erro(s), 27 aviso(s)** — rode `spec_graph.py validate`
-- Specs: proposed 4, in-progress 1, implemented 20
+- Specs: proposed 3, in-progress 2, implemented 20
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
 ## Cobertura de Pilares
@@ -37,14 +37,14 @@ Perfil: **padrao**
 
 ## Plano de Execução
 
-**Em andamento:** SPEC-0025  
+**Em andamento:** SPEC-0007, SPEC-0025  
 **Paradas por impedimento:** —  
 **Próximo lote:** —
 
 | Onda | Spec | Título | Tier/Tam. | Status | Prontidão | Observação |
 |---|---|---|---|---|---|---|
-| 1 | SPEC-0025 | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full/S | in-progress | 🔄 em andamento |  |
-| 2 | SPEC-0007 | Endurecer seleção de flavor e tipar FLAVOR | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0025 |
+| 1 | SPEC-0007 | Endurecer seleção de flavor e tipar FLAVOR | lite/S | in-progress | 🔄 em andamento |  |
+| 2 | SPEC-0025 | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full/S | in-progress | 🔄 em andamento | saiu da onda 1: arquivos em comum com SPEC-0007 |
 | 3 | SPEC-0026 | Captura de rede com respostas 304 e cota do storage.session | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo |
 | 4 | SPEC-0027 | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo; saiu da onda 3: touches vazio, não roda em paralelo |
 | 5 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo; saiu da onda 3: touches vazio, não roda em paralelo; saiu da onda 4: touches vazio, não roda em paralelo |
@@ -67,7 +67,7 @@ flowchart LR
   S0028["SPEC-0028<br/>Alinhar o visual do popup ao mockup do …"]:::proposed
   subgraph E0001["SPEC-0001 · Fundação da extensão de download de vídeos"]
     S0002["SPEC-0002<br/>Repositório e tooling (WXT + TypeScript)"]:::implemented
-    S0007["SPEC-0007<br/>Endurecer seleção de flavor e tipar FLA…"]:::proposed
+    S0007["SPEC-0007<br/>Endurecer seleção de flavor e tipar FLA…"]:::inprogress
   end
   subgraph E0023["SPEC-0023 · Estabilizar detecção de vídeos e indicador da toolbar"]
     S0024["SPEC-0024<br/>Detecção estável entre contas e páginas…"]:::implemented
@@ -93,7 +93,7 @@ flowchart LR
 | [SPEC-0004](SPEC-0004-pipeline-de-ci-no-github-actions.md) | Pipeline de CI no GitHub Actions | full | foundation | implemented | 2026-09-30 | SPEC-0001 | SPEC-0002 | — |
 | [SPEC-0005](SPEC-0005-walking-skeleton-detectar-video-direto-e-baixar-pelo-popup.md) | Walking skeleton: detectar vídeo direto e baixar pelo popup | full | foundation | implemented | 2026-09-30 | SPEC-0001 | SPEC-0003, SPEC-0004 | — |
 | [SPEC-0006](SPEC-0006-pipeline-de-release-e-builds-public-local.md) | Pipeline de release e builds public/local | full | foundation | implemented | 2026-09-30 | SPEC-0001 | SPEC-0004 | SPEC-0005@1 |
-| [SPEC-0007](SPEC-0007-endurecer-selecao-de-flavor-e-tipar-flavor.md) | Endurecer seleção de flavor e tipar FLAVOR | lite | fix | proposed | 2026-09-30 | SPEC-0001 | SPEC-0002 | — |
+| [SPEC-0007](SPEC-0007-endurecer-selecao-de-flavor-e-tipar-flavor.md) | Endurecer seleção de flavor e tipar FLAVOR | lite | fix | in-progress | 2026-09-30 | SPEC-0001 | SPEC-0002 | — |
 | [SPEC-0008](SPEC-0008-detector-completo-de-videos-iframes-rede-e-hls.md) | Detector completo de vídeos: iframes, rede e HLS | epic | feature | implemented | 2026-10-02 | — | — | — |
 | [SPEC-0009](SPEC-0009-deteccao-em-iframes-e-acesso-por-site.md) | Detecção em iframes e acesso por site | full | feature | implemented | 2026-10-02 | SPEC-0008 | SPEC-0005 | — |
 | [SPEC-0010](SPEC-0010-deteccao-por-rede-media-sniffing.md) | Detecção por rede (media sniffing) | full | feature | implemented | 2026-10-02 | SPEC-0008 | — | SPEC-0009@1 |

@@ -4,7 +4,7 @@ title: Endurecer seleção de flavor e tipar FLAVOR
 tier: lite
 type: fix
 user_facing: false
-status: proposed
+status: in-progress
 created: 2026-09-30
 parent: SPEC-0001
 depends_on: [SPEC-0002]
@@ -13,8 +13,8 @@ touches: [wxt.config.ts, src/env.d.ts, tests/tooling/**]
 adrs: [ADR-0011]
 external: []
 size: S
-approved_by:
-approved_at:
+approved_by: Thomas Ravache
+approved_at: 2026-12-09
 ---
 
 # SPEC-0007 — Endurecer seleção de flavor e tipar FLAVOR
@@ -28,7 +28,7 @@ approved_at:
 `flavorFromEnv` em `wxt.config.ts` usa `process.env.FLAVOR ?? mode` sem comparar as duas fontes; e não existe `src/env.d.ts` com `ImportMetaEnv`.
 
 ## 3. Mudança Proposta
-`flavorFromEnv` lança `FLAVOR inválido` quando `FLAVOR` e um modo conhecido (`public` ou `flavor-local`) divergem; novo `src/env.d.ts` tipando `ImportMetaEnv.FLAVOR`. NÃO muda scripts, nomes de modo nem o contrato de saída.
+`flavorFromEnv` lança `FLAVOR inválido` quando `FLAVOR` e um modo conhecido (`public` ou `flavor-local`) divergem (modo desconhecido segue o `FLAVOR`); o alias do Vitest e o `outDirTemplate` usam o flavor resolvido, não um modo fixo nem o `FLAVOR` cru; novo `src/env.d.ts` tipando `ImportMetaEnv.FLAVOR`. NÃO muda scripts, nomes de modo nem o contrato de saída.
 
 **Padrão seguido:** `wxt.config.ts` (`resolveFlavor`/`flavorFromEnv`) e `tests/tooling/flavor.test.ts` da SPEC-0002.
 
@@ -40,6 +40,7 @@ approved_at:
 <!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0007:<ID>`. Categoria sem teste: "N/A — motivo" SEM ID. -->
 - Caracterização: N/A — área já coberta pelos testes da SPEC-0002.
 - **UT-01** — Dado `FLAVOR=public` e modo `flavor-local` (e o inverso), quando `flavorFromEnv` é chamado, então lança erro contendo "FLAVOR inválido"; com valores coerentes ou só o modo, retorna o flavor.
+- **UT-02** — Com `FLAVOR=local` no ambiente, o `wxt.config.ts` carrega no Vitest (o alias do registro usa o flavor de `FLAVOR`, não um modo `public` fixo) e `FLAVOR=local` com um modo desconhecido (`development`) devolve `local` sem erro.
 - **IT-01** — Com `pnpm typecheck`, um arquivo temporário que atribui `import.meta.env.FLAVOR` a `'public' | 'local'` compila e um que o atribui a `number` falha.
 
 ## 5. Questões em Aberto
@@ -50,21 +51,35 @@ Nenhuma
 Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado".
 
 ## 7. Checklist de Implementação
-<!-- Preenchido na fase PLAN, após a aprovação. -->
+**Fase 1: Correção**
+- [x] Red: UT-01 e IT-01 com a tag `SPEC-0007:<ID>`, falhando pelo motivo certo
+- [x] Green: `flavorFromEnv` lança `FLAVOR inválido` na divergência; `src/env.d.ts` tipa `ImportMetaEnv.FLAVOR`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Emenda 1: Red UT-02; Green alias do Vitest e `outDirTemplate` com o flavor resolvido
+
+**Fase final: Integração, entrega e documentação**
+- [x] Review independente (G4)
+- [ ] Integração + CI verde (G5) e aprovação (H2)
+- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — b3992e6 | 2026-10-02 |
-| G1 Red | PENDING | | |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
-| G4 Review | PENDING | | |
-| G5 Integração & CI | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯) — 1916aa3 | 2026-12-09 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 487 ms); test exit 0 (Duration  99.76s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 281 ms); coverage exit 0 (================================================================================) — 7fa14e5 | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (67 modules, 146 dependencies cruised)) — 7fa14e5 | 2026-12-09 |
+| G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 3c6e1de, 0 blocker/0 major/0 minor; achados da 1ª rodada corrigidos (Emenda 1) — 3c6e1de | 2026-12-09 |
+| G5 Integração & CI | PASS | build exit 0 (✔ Finished in 532 ms); test exit 0 (Duration  101.92s (tests 96%, import 3%, transform 1%)); test_integration exit 0 (Duration  6.24s (tests 68%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (84 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (67 modules, 146 dependencies cruised)); security_scan exit 0 ([90m6:18PM[0m [32mINF[0m [1mno leaks found[0m) — 56115da | 2026-12-09 |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ c6e04af — 1 major (alias do Vitest com modo 'public' fixo quebra com FLAVOR=local), 2 minor; Emenda 1 — 1bc99b2
+- G4 PASS 2026-12-09 — depois de 1 reprovação(ões)
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
@@ -102,3 +117,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
 | Versão | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 | 2026-12-09 | O alias do Vitest e o `outDirTemplate` passam a usar o flavor resolvido; teste novo UT-02 (Vitest com `FLAVOR=local` e modo desconhecido) | G4 (CHANGES_REQUESTED @ c6e04af): o alias com modo `public` fixo fazia todo Vitest quebrar com `FLAVOR=local` | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
