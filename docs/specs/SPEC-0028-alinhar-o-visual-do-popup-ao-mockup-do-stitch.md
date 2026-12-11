@@ -122,7 +122,8 @@ Pendência da SPEC-0024: o dono decidiu (2026-11-26) alinhar o visual do popup a
 
 ## 9. Questões em Aberto
 <!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
-{{- [ ] dúvida que precisa de resposta e quem responde | Nenhuma}}
+- [ ] Onde está o mockup do Stitch do popup (link ou imagens exportadas) e quais telas ele cobre? (Thomas Ravache)
+- [ ] O alinhamento inclui os ícones da toolbar (contraste do ícone cinza na toolbar escura, citado na SPEC-0025) ou só o popup? (Thomas Ravache)
 
 ## 10. Aprovação (H1)
 Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado". O arquiteto nunca aprova a própria spec.

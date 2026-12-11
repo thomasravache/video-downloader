@@ -63,12 +63,14 @@ module.exports = {
         'Imports não resolvidos não podem escapar das regras de fronteira. Exceção documentada: ' +
         'aliases virtuais do WXT (#imports, #build, ...), que resolvem para .wxt (excluído) — no ' +
         'core eles são proibidos por no-core-browser-api — e os módulos virtuais `virtual:providers` ' +
-        '(ADR-0011), `virtual:aes128-policy` e `virtual:aes128-decrypt` (SPEC-0017).',
+        '(ADR-0011), `virtual:aes128-policy` e `virtual:aes128-decrypt` (SPEC-0017) e `virtual:stream-key` ' +
+        '(SPEC-0027).',
       severity: 'error',
       from: { path: '^(src|entrypoints)/' },
       to: {
         couldNotResolve: true,
-        pathNot: '^(#[a-z]|virtual:providers$|virtual:aes128-policy$|virtual:aes128-decrypt$)',
+        pathNot:
+          '^(#[a-z]|virtual:providers$|virtual:aes128-policy$|virtual:aes128-decrypt$|virtual:stream-key$)',
       },
     },
     {
@@ -100,6 +102,22 @@ module.exports = {
       severity: 'error',
       from: { pathNot: '^entrypoints/offscreen(\\.ts$|/)' },
       to: { path: '^virtual:aes128-decrypt$' },
+    },
+    {
+      name: 'no-core-to-youtube',
+      comment:
+        'SPEC-0027/ADR-0011: src/core não importa src/youtube (regra de site só do flavor local, ' +
+        'injetada pela porta StreamKeyFn via virtual:stream-key).',
+      severity: 'error',
+      from: { path: '^src/core/' },
+      to: { path: '^src/youtube/' },
+    },
+    {
+      name: 'no-virtual-stream-key-outside-ui',
+      comment: 'SPEC-0027: apenas o background e o popup consomem virtual:stream-key.',
+      severity: 'error',
+      from: { pathNot: '^entrypoints/(background|popup)(\\.ts$|/)' },
+      to: { path: '^virtual:stream-key$' },
     },
     {
       name: 'm3u8-parser-only-in-core',
