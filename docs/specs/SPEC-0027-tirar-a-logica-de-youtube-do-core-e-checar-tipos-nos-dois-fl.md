@@ -9,7 +9,7 @@ created: 2026-12-09
 parent: SPEC-0023
 depends_on: [SPEC-0007]
 consumes_contract: []
-contract_version: 1
+contract_version: 2
 # breaking: "o que quebra para consumidores e como migrar"   # só se houver quebra; vai para o PR e pede `!` no título
 touches:
   - src/core/candidates.ts
@@ -117,7 +117,7 @@ interface ServiceDeps { /* atuais + */ streamKey?: StreamKeyFn } // cardCount us
 // package.json (scripts)
 "typecheck": "pnpm typecheck:public && pnpm typecheck:local",
 "typecheck:public": "FLAVOR=public wxt prepare && tsc --noEmit",
-"typecheck:local": "FLAVOR=local wxt prepare --mode flavor-local && tsc --noEmit && FLAVOR=public wxt prepare"
+"typecheck:local": "FLAVOR=local PREPARE_MODE=flavor-local wxt prepare && tsc --noEmit && FLAVOR=public wxt prepare"
 ```
 
 **Design:** N/A — sem mudança visual.
@@ -144,7 +144,7 @@ interface ServiceDeps { /* atuais + */ streamKey?: StreamKeyFn } // cardCount us
 
 ### 7.2 Testes Unitários
 - **UT-01** — Dado `groupCandidates(c, { streamKey })` com o `streamKey` de `src/youtube/stream-key.ts`, quando recebe master googlevideo + playlist `itag/313`, então devolve um cartão (SPEC-0020:UT-02 migrado).
-- **UT-02** — Dado `groupCandidates(c)` sem `streamKey`, quando recebe os mesmos candidatos, então agrupa só por caminho, sem exceção.
+- **UT-02** — Dado `groupCandidates(c)` sem `streamKey`, quando recebe os mesmos candidatos, então agrupa só por caminho, sem exceção. Os dados de teste usam URLs cuja chave de agrupamento por caminho coincide (sem parâmetros fora da lista de assinatura da SPEC-0024, como `?expire=`).
 - **UT-03** — Dado `streamKey`, quando recebe `https://rr1---sn.googlevideo.com/videoplayback/id/abc/…`, `…googlevideo.com/x?id=def`, `https://cdn.x/id/abc/` e uma URL inválida, então devolve `abc`, `def`, `undefined`, `undefined`.
 - **UT-04** — Dado o arquivo-fonte de `src/core/**`, quando o teste de arquitetura varre o texto, então nenhum contém `googlevideo`; e a regra `no-core-to-youtube` do dependency-cruiser reprova um import de `src/core` para `src/youtube` (fixture).
 - **UT-05** — Dado um dist `public` de fixture contendo `googlevideo` (e outro com `VD_YOUTUBE_LOCAL_ONLY`), quando o `flavor-guard` roda, então reprova citando o arquivo.
@@ -183,7 +183,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 11. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0027:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Porta e módulo do YouTube**
 - [x] Red: UT-01, UT-02, UT-03, IT-02 falhando pelo motivo certo
@@ -264,3 +264,4 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
 | 1 (escopo do plano de testes) | 2026-12-11 | CH-01 injeta o `streamKey` do YouTube para valer antes e depois; IT-03 prova o flavor `local` pela menção a `flavor-local` (o tipo de `virtual:stream-key` é o mesmo nos dois); E2E-01 recebe a tag no teste existente | Ambiguidades levantadas pelo Test-writer no red (892641c) e G1 FAIL por falta da tag do E2E-01 | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
+| 2 | 2026-12-11 | `typecheck:local` usa `PREPARE_MODE=flavor-local` (o `wxt prepare` 0.21.4 não aceita `--mode`; o `wxt.config.ts` aplica o modo só com a variável definida e o confere com `FLAVOR`); o marcador `VD_YOUTUBE_LOCAL_ONLY` viaja junto com a função `streamKey` para não ser removido pelo tree-shaking; nova regra `no-virtual-stream-key-outside-ui` (só background e popup importam o módulo virtual); UT-02 corrige o dado de teste (`?expire=` fora da lista de assinatura separava os cartões só por caminho) | Implementação (cc0e286): desvios declarados pelo Implementer e defeito no dado do UT-02 do red 892641c; `groupKey` da SPEC-0024 não muda | — | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
