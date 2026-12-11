@@ -1,4 +1,5 @@
-// SPEC-0006 — garante que o build public não contém providers sem 'public' (ADR-0011).
+// SPEC-0006 — garante que o build public não contém providers sem 'public' (ADR-0011) nem código só do
+// flavor local (AES-128, SPEC-0017; regra do YouTube, SPEC-0027).
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -85,7 +86,20 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-/** Lança "FORBIDDEN_PROVIDER_IN_PUBLIC:<id>", "INVALID_PROVIDER_MANIFEST...", "NO_PROVIDERS_FOUND" ou "DIST_NOT_FOUND"; síncrono. */
+/**
+ * Código só do flavor `local` que não pode vazar para o `public` (ADR-0011): o marcador da AES-128
+ * (SPEC-0017) e a regra do YouTube (SPEC-0027: o marcador e o host de vídeo do site).
+ */
+const LOCAL_ONLY_TOKENS: readonly { token: string; code: string }[] = [
+  { token: 'VD_AES128_LOCAL_ONLY', code: 'FORBIDDEN_AES128_IN_PUBLIC' },
+  { token: 'VD_YOUTUBE_LOCAL_ONLY', code: 'FORBIDDEN_YOUTUBE_IN_PUBLIC' },
+  { token: 'googlevideo', code: 'FORBIDDEN_YOUTUBE_IN_PUBLIC' },
+];
+
+/**
+ * Lança "FORBIDDEN_PROVIDER_IN_PUBLIC:<id>", "FORBIDDEN_AES128_IN_PUBLIC", "FORBIDDEN_YOUTUBE_IN_PUBLIC", "INVALID_PROVIDER_MANIFEST...",
+ * "NO_PROVIDERS_FOUND" ou "DIST_NOT_FOUND"; síncrono.
+ */
 export function checkFlavorGuard({ distDir, providersDir }: FlavorGuardOptions): void {
   if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
     throw new Error(`DIST_NOT_FOUND: ${distDir}`);
@@ -107,11 +121,11 @@ export function checkFlavorGuard({ distDir, providersDir }: FlavorGuardOptions):
         re: new RegExp(`src/providers/${escapeRegExp(m.dirName)}(?![A-Za-z0-9_-])`),
       },
     ]);
-  const AES128_MARKER = 'VD_AES128_LOCAL_ONLY';
   for (const file of files) {
     const content = readFileSync(file, 'latin1');
-    if (content.includes(AES128_MARKER)) {
-      throw new Error(`FORBIDDEN_AES128_IN_PUBLIC: ${file}`);
+    const forbidden = LOCAL_ONLY_TOKENS.find(({ token }) => content.includes(token));
+    if (forbidden !== undefined) {
+      throw new Error(`${forbidden.code}: ${file} (${forbidden.token})`);
     }
     const leaked = patterns.find((p) => p.re.test(content));
     if (leaked !== undefined) {

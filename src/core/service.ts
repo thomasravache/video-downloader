@@ -1,4 +1,5 @@
 import { candidateId, createCandidateStore, groupCandidates } from './candidates';
+import type { StreamKeyFn } from './candidates';
 import type { CandidateStore } from './candidates';
 import type {
   DetectResponse,
@@ -79,6 +80,8 @@ export interface ServiceDeps {
   requestContext?: RequestContextPort;
   /** Política de chave AES-128 (SPEC-0017); ausente no flavor public. */
   keyPolicy?: KeyPolicyPort;
+  /** Chave de stream de site para o agrupamento de cartões (SPEC-0027); ausente no flavor public. */
+  streamKey?: StreamKeyFn;
 }
 
 export interface Service {
@@ -979,7 +982,9 @@ export function createService(deps: ServiceDeps): Service {
       const network = await (deps.network?.forTab(tabId) ?? Promise.resolve([])).catch(
         (): VideoCandidate[] => [],
       );
-      return groupCandidates(mergeCandidates(lastDom.get(tabId) ?? [], network)).length;
+      return groupCandidates(mergeCandidates(lastDom.get(tabId) ?? [], network), {
+        streamKey: deps.streamKey,
+      }).length;
     },
     onTabRemoved(tabId) {
       dropDom(tabId);
