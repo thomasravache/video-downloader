@@ -131,6 +131,14 @@ export default defineBackground(() => {
    * aba precisa ser lida antes da resolução (SPEC-0025, Emenda v2).
    */
   const candidateTabs = new Map<string, number>();
+  /** Remove as entradas da aba em `candidateTabs` (aba fechada/substituída ou documento trocado, SPEC-0029). */
+  const forgetCandidates = (tabId: number): void => {
+    for (const [id, owner] of candidateTabs) {
+      if (owner === tabId) {
+        candidateTabs.delete(id);
+      }
+    }
+  };
 
   /**
    * SPEC-0025 (I3, I4): o badge mostra os cartões do popup (`cardCount`), aplicado só se a aba não tiver
@@ -173,6 +181,7 @@ export default defineBackground(() => {
           if (details.type === 'main_frame' && details.tabId >= 0 && replacesDocument(details)) {
             void service.clearNetwork(details.tabId);
             void indicator.resetForTab(details.tabId);
+            forgetCandidates(details.tabId);
           }
           // SPEC-0025 (I4): gerações lidas antes do await; a resposta da página anterior que termina
           // depois da troca de documento é descartada pelo indicador.
@@ -206,11 +215,7 @@ export default defineBackground(() => {
   }
 
   const forgetTab = (tabId: number): void => {
-    for (const [id, owner] of candidateTabs) {
-      if (owner === tabId) {
-        candidateTabs.delete(id);
-      }
-    }
+    forgetCandidates(tabId);
     service.onTabRemoved(tabId);
     void service.forgetNetwork(tabId);
     // A nova geração descarta as atualizações em andamento da aba fechada.
