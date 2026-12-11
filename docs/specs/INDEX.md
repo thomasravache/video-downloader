@@ -4,8 +4,8 @@
 
 ## Saúde
 
-- Validação (G0): **2 erro(s), 28 aviso(s)** — rode `spec_graph.py validate`
-- Specs: proposed 3, implemented 23
+- Validação (G0): **2 erro(s), 30 aviso(s)** — rode `spec_graph.py validate`
+- Specs: proposed 2, approved 1, implemented 23
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
 ## Cobertura de Pilares
@@ -39,13 +39,13 @@ Perfil: **padrao**
 
 **Em andamento:** —  
 **Paradas por impedimento:** —  
-**Próximo lote:** —
+**Próximo lote:** SPEC-0029
 
 | Onda | Spec | Título | Tier/Tam. | Status | Prontidão | Observação |
 |---|---|---|---|---|---|---|
-| 1 | SPEC-0027 | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full/M | proposed | ⏳ aguardando aprovação (H1) |  |
-| 2 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo |
-| 3 | SPEC-0029 | Ajustes menores do indicador e da recuperação de cota | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0027; saiu da onda 2: arquivos em comum com SPEC-0028 |
+| 1 | SPEC-0029 | Ajustes menores do indicador e da recuperação de cota | lite/S | approved | ✅ pronta |  |
+| 2 | SPEC-0027 | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo |
+| 3 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo |
 
 ## Épicos
 
@@ -63,7 +63,7 @@ Seta contínua: depende da implementação. Seta tracejada: consome contrato.
 flowchart LR
   S0027["SPEC-0027<br/>Tirar a lógica de YouTube do core e che…"]:::proposed
   S0028["SPEC-0028<br/>Alinhar o visual do popup ao mockup do …"]:::proposed
-  S0029["SPEC-0029<br/>Ajustes menores do indicador e da recup…"]:::proposed
+  S0029["SPEC-0029<br/>Ajustes menores do indicador e da recup…"]:::approved
   classDef proposed fill:#fef3c7,stroke:#d97706,color:#111
   classDef approved fill:#dbeafe,stroke:#2563eb,color:#111
   classDef inprogress fill:#ede9fe,stroke:#7c3aed,color:#111
@@ -103,7 +103,7 @@ flowchart LR
 | [SPEC-0026](SPEC-0026-captura-de-rede-com-respostas-304-e-cota-do-storage-session.md) | Captura de rede com respostas 304 e cota do storage.session | lite | fix | implemented | 2026-12-09 | SPEC-0023 | — | — |
 | [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | feature | proposed | 2026-12-09 | — | — | — |
 | [SPEC-0028](SPEC-0028-alinhar-o-visual-do-popup-ao-mockup-do-stitch.md) | Alinhar o visual do popup ao mockup do Stitch | full | feature | proposed | 2026-12-09 | — | — | — |
-| [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | proposed | 2026-12-11 | — | — | — |
+| [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | approved | 2026-12-11 | — | — | — |
 
 ## ADRs
 

@@ -4,7 +4,7 @@ title: Ajustes menores do indicador e da recuperação de cota
 tier: lite
 type: fix
 user_facing: false
-status: proposed
+status: approved
 created: 2026-12-11
 parent:
 depends_on: []
@@ -13,8 +13,8 @@ touches: [entrypoints/background/index.ts, src/core/service.ts, tests/**]
 adrs: []
 external: []
 size: S
-approved_by:
-approved_at:
+approved_by: thomas
+approved_at: 2026-12-11
 ---
 
 # SPEC-0029 — Ajustes menores do indicador e da recuperação de cota
