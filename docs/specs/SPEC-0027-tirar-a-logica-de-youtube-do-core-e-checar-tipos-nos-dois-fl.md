@@ -4,7 +4,7 @@ title: Tirar a lógica de YouTube do core e checar tipos nos dois flavors
 tier: full
 type: fix
 user_facing: false
-status: approved
+status: in-progress
 created: 2026-12-09
 parent: SPEC-0023
 depends_on: [SPEC-0007]
