@@ -20,6 +20,21 @@ export interface BuildManifest {
 
 const HOST_PATTERNS = ['http://*/*', 'https://*/*'];
 const LOCAL_SUFFIX = ' (local)';
+const ICON_SIZES = [16, 32, 48, 128] as const;
+
+/** `{ 16: 'icon/<prefixo>-16.png', ... }`: os PNGs de `public/icon/` (os mesmos do indicador, SPEC-0022). */
+function iconSet(prefix: string): Record<string, string> {
+  return Object.fromEntries(
+    ICON_SIZES.map((size) => [String(size), `icon/${prefix}-${String(size)}.png`]),
+  );
+}
+
+/** SPEC-0025 (I1, I5): ícone padrão cinza e tooltip traduzido (no build local já termina em " (local)"). */
+const ACTION = {
+  default_title: '__MSG_extName__',
+  default_popup: 'popup.html',
+  default_icon: iconSet('icon-idle'),
+};
 
 export function resolveFlavor(mode: string): Flavor {
   if (mode === 'public' || mode === 'local') {
@@ -36,6 +51,9 @@ export function buildManifest(flavor: Flavor): BuildManifest {
     default_locale: 'pt_BR',
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
+    // SPEC-0025 (I1): ícone da extensão (conjunto ativo) e estado padrão da toolbar (cinza).
+    icons: iconSet('icon'),
+    action: { ...ACTION },
     // Permissões mínimas (ADR-0007) sem CSP customizada; `webRequest` só observa (SPEC-0010) e vê
     // apenas os hosts de cada flavor (ADR-0012); `offscreen` (SPEC-0012) hospeda a montagem do HLS.
     // `declarativeNetRequestWithHostAccess` (SPEC-0016) só no local: contexto de requisição da página.
@@ -178,6 +196,12 @@ export default defineConfig({
     ],
   }),
   hooks: {
+    // O WXT sobrescreve `action.default_title` com o `<title>` do popup (não traduzido): o `ACTION`
+    // volta por cima (SPEC-0025 I5).
+    'build:manifestGenerated': (_wxt, manifest) => {
+      const current: object = 'action' in manifest ? (manifest.action as object) : {};
+      Object.assign(manifest, { action: { ...current, ...ACTION } });
+    },
     'build:done': (wxt) => {
       if (flavorFromEnv(wxt.config.mode) === 'local') {
         suffixLocalNames(wxt.config.outDir);

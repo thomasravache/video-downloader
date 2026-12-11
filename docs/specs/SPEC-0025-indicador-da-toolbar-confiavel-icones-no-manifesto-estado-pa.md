@@ -4,12 +4,12 @@ title: "Indicador da toolbar confiável: ícones no manifesto, estado padrão e 
 tier: full
 type: fix
 user_facing: true
-status: approved
+status: in-progress
 created: 2026-11-26
 parent: SPEC-0023
 depends_on: [SPEC-0024]
 consumes_contract: []
-contract_version: 1
+contract_version: 2
 touches:
   - wxt.config.ts
   - public/icon/**
@@ -133,7 +133,7 @@ cardCount(tabId: number): Promise<number>;
 }
 ```
 
-**Ligação no background:** carga do worker, `onStartup` e `onInstalled` → `setDefault()`. Navegação que troca o documento (SPEC-0024) → `resetForTab`. Candidato novo na rede, `detect`, troca de aba e `tabs.onUpdated` com `status: 'complete'` → `updateForTab(tabId, await service.cardCount(tabId), geração lida antes do await)`. `tabs.onRemoved` → descarta o estado da aba.
+**Ligação no background:** carga do worker, `onStartup` e `onInstalled` → `setDefault()`. Navegação que troca o documento (SPEC-0024: `onResponseStarted` + `replacesDocument`) → `resetForTab`; `onBeforeRequest` de `main_frame` não mexe no indicador (Emenda v2). Candidato novo na rede, `detect`, `resolveHls` concluído (Emenda v2), troca de aba e `tabs.onUpdated` com `status: 'complete'` → `updateForTab(tabId, await service.cardCount(tabId), geração lida antes do await)`. `tabs.onRemoved` → descarta o estado da aba.
 
 **Design:** N/A — usa os ícones e as cores atuais (só a cor do badge escurece).
 
@@ -155,6 +155,9 @@ cardCount(tabId: number): Promise<number>;
 | Aba fechada | `setIcon` lança "No tab with id" | sem log, sem exceção | UT-06, CH-01 |
 | Contraste do badge | `BADGE_COLOR` vs `BADGE_TEXT_COLOR` | razão ≥ 4,5:1 | UT-07 |
 | Popup e badge batem | página de fixture com 1 vídeo direto | o badge mostra o mesmo número de cartões do popup | E2E-01 |
+| Navegação que não troca o documento | `main_frame` 204/205, `Content-Disposition: attachment` ou só `onBeforeRequest` | badge mantido (geração não muda) | IT-05 |
+| HLS resolvido depois | rede com master não resolvido + playlist de variante (badge "2"); `resolveHls` agrupa a variante no master | badge passa a "1", igual ao popup | IT-06 |
+| DOM da página anterior | navegação que troca o documento durante um `detect` | o resultado de DOM antigo não entra na contagem da página nova | UT-09 |
 
 ## 7. Artefato B — Plano de Testes (TDD)
 
@@ -170,12 +173,15 @@ cardCount(tabId: number): Promise<number>;
 - **UT-06** — Dado `setIcon` que lança `Error('boom')`, então o diagnóstico recebe `action.update_failed` com `{ tabId, reason: 'Error' }` e nenhuma URL; e com "No tab with id: 7", nada é registrado.
 - **UT-07** — Dadas `BADGE_COLOR` e `BADGE_TEXT_COLOR`, quando se calcula a razão de contraste WCAG, então ela é ≥ 4,5.
 - **UT-08** — Dado `buildManifest(flavor)`, então `action.default_title` é `__MSG_extName__` nos dois flavors.
+- **UT-09** — Dado um `detect` em andamento cuja aba sofre `clearNetwork` (troca de documento) antes do fim da coleta, quando a coleta termina, então o resultado de DOM não é guardado e `cardCount` da aba devolve 0.
 
 ### 7.3 Testes de Integração
 - **IT-01** — `pnpm build` (fixture `build-artifacts`): os dois manifestos de `.output/` têm `icons`, `action.default_icon` e `default_title = __MSG_extName__`; todo PNG citado existe; `_locales/*/messages.json` do local termina em " (local)".
 - **IT-02** — Background com `fakeBrowser`: na carga, `setDefault` é chamado; `tabs.onUpdated` com `status: 'complete'` para uma aba com candidatos reaplica o ícone ativo e o badge.
 - **IT-03** — `detect` com 1 vídeo só do DOM põe o badge em "1"; um `tabs.onActivated` para outra aba e a volta mantêm "1".
 - **IT-04** — Uma resposta de rede da página anterior que termina depois da navegação (o `tabs.get` resolve depois da limpeza) não altera o badge da página nova.
+- **IT-05** — Com badge "1" numa aba, `onBeforeRequest` de `main_frame` sem resposta, `onResponseStarted` de `main_frame` 204 e 200 com `Content-Disposition: attachment` mantêm o badge "1" e a geração; 200 `text/html` apaga o badge.
+- **IT-06** — A rede da aba tem um master HLS não resolvido e uma playlist de variante (badge "2"); depois de `resolveHls` do master, o badge passa a "1", o mesmo número de cartões que o popup mostra.
 
 ### 7.4 Testes de Contrato
 - **CT-01** — `createActionIndicator` cumpre o contrato da seção 6 (`setDefault`, `updateForTab` com geração, `resetForTab`, `generationOf`) com um `ActionPort` no formato do Chrome; atualiza `tests/unit/action-contract.test.ts` da SPEC-0022.
@@ -206,27 +212,27 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 11. Checklist de Implementação
 **Fase 0: Caracterização**
-- [ ] CH-01 escrito com a tag `SPEC-0025:CH-01`, passando no código atual, commitado antes de qualquer mudança
+- [x] CH-01 escrito com a tag `SPEC-0025:CH-01`, passando no código atual, commitado antes de qualquer mudança
 
 **Fase 1: Manifesto e estado padrão (I1, I2, I5)**
-- [ ] Red: UT-01, UT-02, UT-08, IT-01, IT-02 falhando pelo motivo certo
-- [ ] Green: `icons`, `action.default_icon` e `default_title` em `buildManifest`; `setDefault()` na carga do worker, em `onStartup` e em `onInstalled`; reaplicação em `tabs.onUpdated` com `status: 'complete'`
+- [x] Red: UT-01, UT-02, UT-08, IT-01, IT-02 falhando pelo motivo certo
+- [x] Green: `icons`, `action.default_icon` e `default_title` em `buildManifest`; `setDefault()` na carga do worker, em `onStartup` e em `onInstalled`; reaplicação em `tabs.onUpdated` com `status: 'complete'`
 
 **Fase 2: Contagem e geração (I3, I4)**
-- [ ] Red: UT-03, UT-04, UT-05, IT-03, IT-04, CT-01 falhando pelo motivo certo
-- [ ] Green: `service.cardCount`, geração por aba e serialização no indicador; todos os pontos de atualização usam `cardCount`
+- [x] Red: UT-03, UT-04, UT-05, IT-03, IT-04, CT-01 falhando pelo motivo certo
+- [x] Green: `service.cardCount`, geração por aba e serialização no indicador; todos os pontos de atualização usam `cardCount`
 
 **Fase 3: Diagnóstico e contraste (I6, I7)**
-- [ ] Red: UT-06, UT-07 falhando pelo motivo certo
-- [ ] Green: log `action.update_failed`; `BADGE_COLOR = #4F46E5`
-- [ ] Validar: build + suíte completa + arquitetura (G2/G3)
+- [x] Red: UT-06, UT-07 falhando pelo motivo certo
+- [x] Green: log `action.update_failed`; `BADGE_COLOR = #4F46E5`
+- [x] Validar: build + suíte completa + arquitetura (G2/G3)
 
 **Fase 4: Jornada E2E**
-- [ ] Red: E2E-01 (badge igual ao popup) falhando pelo motivo certo
-- [ ] Green: E2E-01 passando localmente nos dois flavors
+- [x] Red: E2E-01 (badge igual ao popup) falhando pelo motivo certo
+- [x] Green: E2E-01 passando localmente nos dois flavors
 
 **Fase final: Integração, entrega e documentação**
-- [ ] Review independente (G4)
+- [x] Review independente (G4)
 - [ ] Integração + CI verde (G5) e aprovação (H2)
 - [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
 - [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
@@ -235,14 +241,18 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 0f94085 | 2026-11-26 |
-| G1 Red | PENDING | | |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
-| G4 Review | PENDING | | |
-| G5 Integração & CI | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯) — 4281f0a | 2026-12-09 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 444 ms); test exit 0 (Duration  80.57s (tests 96%, import 3%, transform 1%)); lint exit 0 (✔ Finished in 233 ms); coverage exit 0 (================================================================================) — 1237a84 | 2026-12-09 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)) — 1237a84 | 2026-12-09 |
+| G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente (2 rodadas): APPROVED @ 1237a84, 0 blocker/0 major; M1, M2 e m2 da 1ª rodada corrigidos (Emenda v2); 2 minors viram pendência — 1237a84 | 2026-12-09 |
+| G5 Integração & CI | PASS | build exit 0 (✔ Finished in 444 ms); test exit 0 (Duration  81.36s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  5.94s (tests 68%, transform 15%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (84 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (66 modules, 146 dependencies cruised)); security_scan exit 0 ([90m5:23PM[0m [32mINF[0m [1mno leaks found[0m) — a20e91e | 2026-12-09 |
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G4 FAIL 2026-12-09 — Reviewer independente: CHANGES_REQUESTED @ ae01296 — 2 major (M1 reset em onBeforeRequest; M2 badge não recontado após resolveHls), 3 minor; Emenda v2 — 8dbc259
+- G4 PASS 2026-12-09 — depois de 1 reprovação(ões)
 
 ## 13. Registro de Impedimentos
 | ID | Aberto em | Fase/Gate | Tipo | Descrição | Tentativas | Responsável | Resolução | Fechado em |
@@ -280,3 +290,5 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 ## 15. Emendas
 | Versão do contrato | Data | Mudança | Motivo | Specs impactadas | Aprovado por |
 |---|---|---|---|---|---|
+| 1 (escopo) | 2026-12-09 | Os testes SPEC-0022:UT-01..UT-03 (`tests/unit/action-indicator.test.ts`) passam a refletir o contrato da seção 6: cor `#4F46E5` (I7), `updateForTab` com geração e o fim de `clearForTab` (substituído por `resetForTab`). O serviço citado como `createDetectService` é o `createService` de `src/core/service.ts`; `cardCount` entra na interface `Service`. Contrato da seção 6 inalterado (`contract_version` 1) | descoberto no G1 pelo Test-writer: os testes antigos fixam o comportamento que a spec corrige | SPEC-0022 (UT-01..UT-03, CT-01) | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
+| 2 | 2026-12-09 | Ligação do indicador: `onBeforeRequest` de `main_frame` deixa de reiniciar a aba (só a troca de documento da SPEC-0024 reinicia); `resolveHls` concluído atualiza o badge e o último DOM da aba com o candidato resolvido; o resultado de DOM só é guardado se a aba não trocou de documento durante o `detect`. SPEC-0022:IT-02 passa a navegar por `onResponseStarted` 200 `text/html`. Testes novos UT-09, IT-05 e IT-06 | G4 (CHANGES_REQUESTED @ ae01296): achados M1, M2 e m2 do Reviewer — o badge divergia do popup em navegação sem troca de documento e em HLS resolvido depois | SPEC-0022 (IT-02) | Architect, sob a autorização de piloto automático "com o recomendado" do Thomas (2026-12-09) |
