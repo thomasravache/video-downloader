@@ -26,7 +26,13 @@ import {
 import type { EncryptionPlan, JobManager, JobPlan, MediaSegments } from './hls-download';
 import { computeBlockedOrigins, originOf } from './frames';
 import { validateMessage } from './messages';
-import { attributeTabs, classifyMedia, isManifestSegment, mergeCandidates } from './network';
+import {
+  NetworkStoreWriteError,
+  attributeTabs,
+  classifyMedia,
+  isManifestSegment,
+  mergeCandidates,
+} from './network';
 import type { NetworkResponse, NetworkStore } from './network';
 import { createContextScope, hostOf, initiatorOriginOf, statusOf } from './request-context';
 import type { ContextScope } from './request-context';
@@ -932,10 +938,17 @@ export function createService(deps: ServiceDeps): Service {
           await network.add(tabId, { ...candidate, ...(title ? { title } : {}) });
           stored.push(tabId);
         } catch (error) {
+          // SPEC-0026: sem URL (ADR-0009). `retried` e o contador só quando a gravação falhou mesmo depois
+          // da limpeza, do corte e da nova tentativa; erro de leitura só loga.
+          const retried = error instanceof NetworkStoreWriteError;
           diagnostics.log('warn', 'network.store_failed', diagnostics.newCorrelationId(), {
             tabId,
             reason: reasonOf(error),
+            ...(retried && { retried: true }),
           });
+          if (retried) {
+            diagnostics.countNetwork('store_failed');
+          }
         }
       }
       return stored;
