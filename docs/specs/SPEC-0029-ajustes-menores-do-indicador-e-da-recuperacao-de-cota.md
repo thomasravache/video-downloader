@@ -70,7 +70,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 6d1f2e1 | 2026-12-11 |
-| G1 Red | PENDING | | |
+| G1 Red | PASS | MANUAL: verify G1: PASS (red c3fb565 antes do green; red só em tests/**); `vitest --project integration tests/integration/background-candidate-tabs.test.ts` @ c3fb565: 1 falha — SPEC-0029:IT-01 "expected [ { tabId: 1, text: '' } ] to deeply equal []" (candidateTabs não limpo); UT-01 é teste de cobertura e passa (mutação no lastDom o reprova: expected 2 to be 1) | 2026-12-11 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
@@ -78,6 +78,10 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G1 FAIL 2026-12-11 — verify G1: PASS; `pnpm test` exit 0 (verde: Duration  122.13s (tests 97%, import 2%, transform 1%)); HEAD já verde: rode com --at c3fb565 (último commit red) — d420d19
+- G1 PASS 2026-12-11 — depois de 1 reprovação(ões)
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
