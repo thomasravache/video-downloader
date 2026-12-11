@@ -95,7 +95,7 @@ describe('SPEC-0027 agrupamento do YouTube', () => {
     // O agrupamento por caminho continua: a variante do master (mesmo caminho) é recolhida sob ele.
     const variant = candidate(
       'c-yt-variant-137',
-      `${YT}/itag/137/source/youtube/playlist/index.m3u8?expire=999`,
+      `${YT}/itag/137/source/youtube/playlist/index.m3u8`,
     );
     const withVariant = groupCandidates([master, variant, itagPlaylist]);
     expect(withVariant.map((g) => g.primary.id)).toEqual(['c-yt-master', 'c-yt-itag-313']);
