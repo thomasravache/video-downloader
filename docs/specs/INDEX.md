@@ -1,6 +1,6 @@
 # Índice de Specs
 
-> Gerado por `spec_graph.py index` em 2026-12-11 — não edite manualmente.
+> Gerado por `spec_graph.py index` em 2026-12-12 — não edite manualmente.
 
 ## Saúde
 
