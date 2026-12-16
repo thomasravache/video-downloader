@@ -72,7 +72,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (71 modules, 152 dependencies cruised)) — 6651a35 | 2026-12-16 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 6651a35, 0 blocker/0 major; bundles public/local idênticos à main (diff -r); com a correção revertida UT-01 e IT-01 ficam vermelhos, restaurada voltam a verdes; pnpm -s test 701 passed; 4 minor (postinstall reprova provider.json inválido; erro no cleanup pode esconder o erro original; run interrompido pode deixar o provider temporário; sobreposição possível no pnpm coverage) — 6651a35 | 2026-12-16 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 696 ms); test exit 0 (Duration  196.27s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  9.06s (tests 63%, transform 19%, import 14%, setup 4%, worker 1%)); test_e2e exit 0 (86 passed (2.1m)); arch_test exit 0 (✔ no dependency violations found (71 modules, 152 dependencies cruised)); security_scan exit 0 ([90m4:53PM[0m [32mINF[0m [1mno leaks found[0m) — ea067f7 (árvore suja) | 2026-12-16 |
-| H2 Integração aprovada | PENDING | | |
+| H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (2026-12-16); PR #55 mergeado com CI verde @ 5715f29 | 2026-12-16 |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
 
