@@ -210,7 +210,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 12179a5 | 2026-12-11 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 8b55d27, 0 blocker/0 major, 4 minor (typecheck:local sem cobertura extra hoje → pendência; docstring do IT-03; regra opcional contra import direto de src/youtube; .wxt pode ficar no estado local se o tsc falhar) — registrados no Relatório — 8b55d27 | 2026-12-11 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  125.08s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  6.60s (tests 66%, transform 16%, import 14%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.7m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m6:49PM[0m [32mINF[0m [1mno leaks found[0m) — 81c56b3 | 2026-12-11 |
-| H2 Integração aprovada | PENDING | | |
+| H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (script de merge, 2026-12-12/16); PR #49 mergeado com CI verde @ 7c624aa | 2026-12-16 |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
 
