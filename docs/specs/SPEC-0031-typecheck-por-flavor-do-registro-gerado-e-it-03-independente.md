@@ -58,12 +58,15 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ## 7. Checklist de Implementação
 <!-- Preenchido na fase PLAN, após a aprovação. -->
+- [ ] Test-writer: UT-01 (gerador do registro tipado, em `tests/`) e IT-01 (reescrever `tests/tooling/typecheck-flavors.test.ts`: provider temporário só `local` com tipo errado; sem depender do eco do pnpm; docstring com `PREPARE_MODE`) — vermelhos pelo motivo certo
+- [ ] Implementer: gerador TS em `src/providers/build/generate.ts`; gravação de `.wxt/providers-registry.ts` no `prepare` pelo plugin; `tsconfig.json` inclui o arquivo; sem mudança no bundle
+- [ ] Reviewer: bundle `public` e `local` iguais ao da `main`; `pnpm -s test` verde; o arquivo gerado nunca é importado pelo código
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
-| G0 Spec | PENDING | | |
+| G0 Spec | PASS | validate: 0 erro(s) — 0f75acd (árvore suja) | 2026-12-16 |
 | G1 Red | PENDING | | |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
