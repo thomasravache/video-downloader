@@ -8,6 +8,13 @@ Cada entrada cita a spec de origem (`SPEC-NNNN`); gere-as com `spec_graph.py rep
 
 ## [Unreleased]
 
+## [0.1.0-rc.12] - 2026-12-12
+
+### Fixed
+- O build público deixa de levar código específico do YouTube: o agrupamento de streams do googlevideo passa a vir de um módulo só do flavor `local`, com guardas no `flavor-guard`, no dependency-cruiser e no build; `pnpm typecheck` checa os dois flavors (SPEC-0027)
+- Ao trocar de página, a aba esquece os vídeos da página anterior, e uma análise de HLS antiga não atualiza mais o ícone; a contagem do badge para um master HLS vindo da página ganha teste (SPEC-0029)
+- `pnpm test:e2e <arquivo> --flavor public|local` passa a rodar só o arquivo pedido (SPEC-0030)
+
 ## [0.1.0-rc.11] - 2026-12-11
 
 ### Fixed
