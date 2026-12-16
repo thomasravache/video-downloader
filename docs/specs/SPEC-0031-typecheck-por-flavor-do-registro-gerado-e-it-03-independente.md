@@ -67,9 +67,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 0f75acd (árvore suja) | 2026-12-16 |
-| G1 Red | FAIL | verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0031:IT-03 — 78434ea | 2026-12-16 |
-| G2 Green | PENDING | | |
-| G3 Arquitetura | PENDING | | |
+| G1 Red | PASS | verify G1: PASS; `pnpm test` exit 1 (red: ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯) — c54876a | 2026-12-16 |
+| G2 Green | PASS | build exit 0 (✔ Finished in 772 ms); test exit 0 (Duration  162.38s (tests 97%, import 2%, transform 1%)); lint exit 0 (✔ Finished in 295 ms); coverage exit 0 (================================================================================) — 6651a35 | 2026-12-16 |
+| G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (71 modules, 152 dependencies cruised)) — 6651a35 | 2026-12-16 |
 | G4 Review | PENDING | | |
 | G5 Integração & CI | PENDING | | |
 | H2 Integração aprovada | PENDING | | |
@@ -78,6 +78,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 ### Histórico de reprovações
 - G1 FAIL 2026-12-16 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0031:IT-03 — 78434ea
+- G1 PASS 2026-12-16 — depois de 1 reprovação(ões)
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
