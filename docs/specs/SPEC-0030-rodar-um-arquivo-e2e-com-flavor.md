@@ -4,7 +4,7 @@ title: Rodar um arquivo E2E com --flavor
 tier: lite
 type: fix
 user_facing: false
-status: in-progress
+status: implemented
 created: 2026-12-11
 parent:
 depends_on: []
@@ -71,7 +71,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 449 ms); test exit 0 (Duration  177.26s (tests 96%, import 2%, transform 1%)); test_integration exit 0 (Duration  10.27s (tests 63%, transform 17%, import 16%, setup 4%, worker 1%)); test_e2e exit 0 (86 passed (2.6m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m9:44AM[0m [32mINF[0m [1mno leaks found[0m) — 01120ac | 2026-12-12 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (script de merge, 2026-12-12/16); PR #51 mergeado com CI verde @ 9769567 | 2026-12-16 |
 | G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.12 (run 49861472218): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 9da29ac (árvore suja) | 2026-12-16 |
-| G7 Pronto & Docs | PENDING | | |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — b367f64 (árvore suja) | 2026-12-16 |
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->

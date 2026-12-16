@@ -4,7 +4,7 @@ title: Tirar a lógica de YouTube do core e checar tipos nos dois flavors
 tier: full
 type: fix
 user_facing: false
-status: in-progress
+status: implemented
 created: 2026-12-09
 parent:
 depends_on: [SPEC-0007]
@@ -212,7 +212,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  125.08s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  6.60s (tests 66%, transform 16%, import 14%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.7m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m6:49PM[0m [32mINF[0m [1mno leaks found[0m) — 81c56b3 | 2026-12-11 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (script de merge, 2026-12-12/16); PR #49 mergeado com CI verde @ 7c624aa | 2026-12-16 |
 | G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.12 (run 49861472218): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 9da29ac | 2026-12-16 |
-| G7 Pronto & Docs | PENDING | | |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — b367f64 | 2026-12-16 |
 
 ### Histórico de reprovações
 - G1 FAIL 2026-12-11 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0027:E2E-01 — 892641c

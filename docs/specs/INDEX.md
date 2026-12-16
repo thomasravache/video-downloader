@@ -5,7 +5,7 @@
 ## Saúde
 
 - Validação (G0): **3 erro(s), 25 aviso(s)** — rode `spec_graph.py validate`
-- Specs: proposed 2, in-progress 3, implemented 23
+- Specs: proposed 2, implemented 26
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
 ## Cobertura de Pilares
@@ -33,21 +33,18 @@ Perfil: **padrao**
 |---|---|---|
 | Usuário abre uma página com vídeo sem DRM, vê o vídeo no popup e baixa o arquivo | provada | SPEC-0005, SPEC-0010, SPEC-0022, SPEC-0024, SPEC-0025 |
 | Usuário abre uma página com o player dentro de um iframe de outro domínio e baixa o vídeo | provada | SPEC-0009 |
-| Usuário escolhe a qualidade de um vídeo HLS e baixa um MP4 válido | provada | SPEC-0012, SPEC-0013, SPEC-0014, SPEC-0015, SPEC-0016, SPEC-0017, SPEC-0018, SPEC-0019, SPEC-0020, SPEC-0021, SPEC-0024, SPEC-0026 |
+| Usuário escolhe a qualidade de um vídeo HLS e baixa um MP4 válido | provada | SPEC-0012, SPEC-0013, SPEC-0014, SPEC-0015, SPEC-0016, SPEC-0017, SPEC-0018, SPEC-0019, SPEC-0020, SPEC-0021, SPEC-0024, SPEC-0026, SPEC-0027 |
 
 ## Plano de Execução
 
-**Em andamento:** SPEC-0027, SPEC-0029, SPEC-0030  
+**Em andamento:** —  
 **Paradas por impedimento:** —  
 **Próximo lote:** —
 
 | Onda | Spec | Título | Tier/Tam. | Status | Prontidão | Observação |
 |---|---|---|---|---|---|---|
-| 1 | SPEC-0027 | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full/M | in-progress | 🔄 em andamento |  |
-| 2 | SPEC-0029 | Ajustes menores do indicador e da recuperação de cota | lite/S | in-progress | 🔄 em andamento | saiu da onda 1: arquivos em comum com SPEC-0027 |
-| 3 | SPEC-0030 | Rodar um arquivo E2E com --flavor | lite/S | in-progress | 🔄 em andamento | saiu da onda 1: arquivos em comum com SPEC-0027; saiu da onda 2: arquivos em comum com SPEC-0029 |
-| 4 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo; saiu da onda 2: touches vazio, não roda em paralelo; saiu da onda 3: touches vazio, não roda em paralelo |
-| 5 | SPEC-0031 | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0027; saiu da onda 2: arquivos em comum com SPEC-0029; saiu da onda 3: arquivos em comum com SPEC-0030; saiu da onda 4: arquivos em comum com SPEC-0028 |
+| 1 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) |  |
+| 2 | SPEC-0031 | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0028 |
 
 ## Épicos
 
@@ -63,15 +60,8 @@ Seta contínua: depende da implementação. Seta tracejada: consome contrato.
 
 ```mermaid
 flowchart LR
-  S0027["SPEC-0027<br/>Tirar a lógica de YouTube do core e che…"]:::inprogress
   S0028["SPEC-0028<br/>Alinhar o visual do popup ao mockup do …"]:::proposed
-  S0029["SPEC-0029<br/>Ajustes menores do indicador e da recup…"]:::inprogress
-  S0030["SPEC-0030<br/>Rodar um arquivo E2E com --flavor"]:::inprogress
   S0031["SPEC-0031<br/>Typecheck por flavor do registro gerado…"]:::proposed
-  subgraph E0001["SPEC-0001 · Fundação da extensão de download de vídeos"]
-    S0007["SPEC-0007<br/>Endurecer seleção de flavor e tipar FLA…"]:::implemented
-  end
-  S0007 --> S0027
   classDef proposed fill:#fef3c7,stroke:#d97706,color:#111
   classDef approved fill:#dbeafe,stroke:#2563eb,color:#111
   classDef inprogress fill:#ede9fe,stroke:#7c3aed,color:#111
@@ -109,10 +99,10 @@ flowchart LR
 | [SPEC-0024](SPEC-0024-deteccao-estavel-entre-contas-e-paginas-falha-parcial-re-det.md) | Detecção estável entre contas e páginas: falha parcial, re-detecção, rede e service worker | full | fix | implemented | 2026-11-26 | SPEC-0023 | — | — |
 | [SPEC-0025](SPEC-0025-indicador-da-toolbar-confiavel-icones-no-manifesto-estado-pa.md) | Indicador da toolbar confiável: ícones no manifesto, estado padrão e contagem única | full | fix | implemented | 2026-11-26 | SPEC-0023 | SPEC-0024 | — |
 | [SPEC-0026](SPEC-0026-captura-de-rede-com-respostas-304-e-cota-do-storage-session.md) | Captura de rede com respostas 304 e cota do storage.session | lite | fix | implemented | 2026-12-09 | SPEC-0023 | — | — |
-| [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | fix | in-progress | 2026-12-09 | — | SPEC-0007 | — |
+| [SPEC-0027](SPEC-0027-tirar-a-logica-de-youtube-do-core-e-checar-tipos-nos-dois-fl.md) | Tirar a lógica de YouTube do core e checar tipos nos dois flavors | full | fix | implemented | 2026-12-09 | — | SPEC-0007 | — |
 | [SPEC-0028](SPEC-0028-alinhar-o-visual-do-popup-ao-mockup-do-stitch.md) | Alinhar o visual do popup ao mockup do Stitch | full | feature | proposed | 2026-12-09 | — | — | — |
-| [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | in-progress | 2026-12-11 | — | — | — |
-| [SPEC-0030](SPEC-0030-rodar-um-arquivo-e2e-com-flavor.md) | Rodar um arquivo E2E com --flavor | lite | fix | in-progress | 2026-12-11 | — | — | — |
+| [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | implemented | 2026-12-11 | — | — | — |
+| [SPEC-0030](SPEC-0030-rodar-um-arquivo-e2e-com-flavor.md) | Rodar um arquivo E2E com --flavor | lite | fix | implemented | 2026-12-11 | — | — | — |
 | [SPEC-0031](SPEC-0031-typecheck-por-flavor-do-registro-gerado-e-it-03-independente.md) | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite | fix | proposed | 2026-12-16 | — | — | — |
 
 ## ADRs
