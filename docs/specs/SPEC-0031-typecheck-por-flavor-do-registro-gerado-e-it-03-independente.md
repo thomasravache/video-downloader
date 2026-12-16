@@ -9,7 +9,7 @@ created: 2026-12-16
 parent:
 depends_on: []
 consumes_contract: []
-touches: [package.json, wxt.config.ts, tsconfig.json, scripts/build/**, tests/**]
+touches: [package.json, wxt.config.ts, tsconfig.json, scripts/build/**, src/providers/build/**, tests/**]
 adrs: []
 external: []
 size: S
@@ -31,8 +31,8 @@ Pendências da SPEC-0027 (G4 e fechamento, 2026-12-16):
 O registro de providers é gerado como JS por um módulo virtual e entra no `tsc` só pela declaração ambiente comum aos dois flavors; não há `paths` nem arquivo gerado por flavor que o `tsc` leia. O IT-03 mede a saída do pnpm, não o efeito do `typecheck:local`.
 
 ## 3. Mudança Proposta
-1. O `typecheck:local` passa a checar por tipo o registro de providers do `local` (decisão de como na Questão em Aberto).
-2. O IT-03 prova que o `local` rodou por um efeito observável do próprio `typecheck:local` (por exemplo, um erro de tipo só possível no registro `local`), sem depender do eco do pnpm, e passa com `pnpm test` e `pnpm -s test`.
+1. O plugin de `virtual:providers` (`src/providers/build/plugin.ts`), no `wxt prepare`, grava `.wxt/providers-registry.ts` com o mesmo conjunto de providers do flavor de `generateRegistrySource`, em TypeScript: um `import` por provider e `export const providers: Provider[] = [...]`. O `tsconfig.json` inclui esse arquivo, então o `tsc` checa que o default export de cada provider do flavor é um `Provider`. O arquivo não entra em nenhum bundle (o build continua usando o módulo virtual).
+2. O IT-03 prova que o `local` rodou por esse efeito: um provider temporário só `local` com default export que não é `Provider` faz o `typecheck:local` falhar e o `typecheck:public` passar. Passa com `pnpm test` e `pnpm -s test`.
 3. A docstring do IT-03 descreve o `PREPARE_MODE`.
 
 NÃO muda: o comportamento dos builds e do agrupamento; os nomes dos scripts.
@@ -46,12 +46,12 @@ NÃO muda: o comportamento dos builds e do agrupamento; os nomes dos scripts.
 ## 4. Plano de Testes (TDD)
 <!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0031:<ID>`. Modo privado: sem tag no código; aponte o teste no fim da linha com `→ caminho::nome` (ex.: `→ tests/test_soma.py::test_soma`). Categoria sem teste: "N/A — motivo" SEM ID. -->
 - Caracterização: N/A — o IT-03 da SPEC-0027 já fixa o comportamento atual.
-- **UT-01** — Dado `pnpm -s test` (modo silencioso), quando roda o teste de typecheck dos dois flavors, então ele passa e continua provando que o `local` foi checado.
-- **IT-01** — Com um arquivo temporário que usa errado um tipo que só existe no registro `local`, `pnpm typecheck:local` falha e `pnpm typecheck:public` passa.
+- **UT-01** — Dados providers `public` e `local`, o gerador do registro tipado do flavor `public` importa só os `public` e o do `local` importa todos, com `generic` por último e `providers: Provider[]` (mesma seleção de `generateRegistrySource`).
+- **IT-01** — Com um provider temporário só `local` cujo default export não é `Provider`, `pnpm typecheck:local` falha citando `.wxt/providers-registry.ts` e `pnpm typecheck:public` passa; vale com `pnpm -s` (substitui a prova pelo eco no SPEC-0027:IT-03).
 
 ## 5. Questões em Aberto
 <!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
-- [ ] Como gerar tipos do registro `virtual:providers` por flavor: arquivo `.d.ts` gerado no `wxt prepare` conforme o `FLAVOR`, ou `paths` por flavor num `tsconfig.local.json`? (Architect propõe; Thomas aprova)
+- [x] Como gerar tipos do registro `virtual:providers` por flavor: arquivo gerado no `wxt prepare` conforme o `FLAVOR`, ou `paths` por flavor num `tsconfig.local.json`? — arquivo gerado no `prepare`, no padrão dos módulos virtuais por flavor (Thomas, 2026-12-16)
 
 ## 6. Aprovação (H1)
 Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o humano responder "Aprovado".
