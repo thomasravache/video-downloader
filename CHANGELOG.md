@@ -8,6 +8,11 @@ Cada entrada cita a spec de origem (`SPEC-NNNN`); gere-as com `spec_graph.py rep
 
 ## [Unreleased]
 
+## [0.1.0-rc.13] - 2026-12-16
+
+### Fixed
+- `pnpm typecheck` passa a checar por tipo os providers de cada flavor (registro gerado em `.wxt/providers-registry.ts` no `wxt prepare`), e o teste do typecheck dos dois flavors deixa de depender do eco do pnpm, passando também com `pnpm -s test` (SPEC-0031)
+
 ## [0.1.0-rc.12] - 2026-12-12
 
 ### Fixed
