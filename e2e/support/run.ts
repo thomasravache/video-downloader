@@ -1,6 +1,7 @@
 /**
- * `pnpm test:e2e [--flavor public|local]`: traduz --flavor para o projeto do Playwright
- * (sem flag roda ambos). Demais argumentos vão direto ao `playwright test`.
+ * `pnpm test:e2e [arquivos...] [--flavor public|local]`: traduz cada --flavor para
+ * `--project=<flavor>` (um argumento só, para o Playwright não confundir o arquivo seguinte
+ * com o valor do projeto); sem flag roda ambos. Demais argumentos vão direto ao `playwright test`.
  */
 import { spawnSync } from 'node:child_process';
 
@@ -26,7 +27,7 @@ for (const flavor of chosen) {
     process.exit(2);
   }
 }
-const projects = chosen.flatMap((f) => ['--project', f]);
+const projects = chosen.map((f) => `--project=${f}`);
 const r = spawnSync('playwright', ['test', ...projects, ...passthrough], {
   stdio: 'inherit',
   shell: false,
