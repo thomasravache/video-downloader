@@ -4,7 +4,7 @@ title: Tirar a lógica de YouTube do core e checar tipos nos dois flavors
 tier: full
 type: fix
 user_facing: false
-status: in-progress
+status: implemented
 created: 2026-12-09
 parent:
 depends_on: [SPEC-0007]
@@ -196,9 +196,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 
 **Fase final: Integração, entrega e documentação**
 - [x] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 12. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência (comando + resultado, SHA, execução de CI, veredito). -->
@@ -210,9 +210,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G3 Arquitetura | PASS | arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)) — 12179a5 | 2026-12-11 |
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 8b55d27, 0 blocker/0 major, 4 minor (typecheck:local sem cobertura extra hoje → pendência; docstring do IT-03; regra opcional contra import direto de src/youtube; .wxt pode ficar no estado local se o tsc falhar) — registrados no Relatório — 8b55d27 | 2026-12-11 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 498 ms); test exit 0 (Duration  125.08s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  6.60s (tests 66%, transform 16%, import 14%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.7m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m6:49PM[0m [32mINF[0m [1mno leaks found[0m) — 81c56b3 | 2026-12-11 |
-| H2 Integração aprovada | PENDING | | |
-| G6 Deploy | PENDING | | |
-| G7 Pronto & Docs | PENDING | | |
+| H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (script de merge, 2026-12-12/16); PR #49 mergeado com CI verde @ 7c624aa | 2026-12-16 |
+| G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.12 (run 49861472218): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 9da29ac | 2026-12-16 |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — b367f64 | 2026-12-16 |
 
 ### Histórico de reprovações
 - G1 FAIL 2026-12-11 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0027:E2E-01 — 892641c
@@ -227,37 +227,47 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Preenchido no CLOSE (G7). Diz o que foi feito, como, e prova que foi resolvido. Para status implemented o validate exige todas as subseções preenchidas, todo teste do plano com PASS + evidência e a Definição de Pronto toda marcada. -->
 
 ### O que foi entregue
-<!-- comportamento entregue do ponto de vista do usuário/sistema -->
+O build `public` deixa de levar código específico do YouTube: a regra que junta a playlist `itag` do googlevideo ao master saiu de `src/core/candidates.ts` para `src/youtube/stream-key.ts`, entregue só ao `local` pelo módulo virtual `virtual:stream-key` (stub `undefined` no `public`). O core recebe a função por uma porta (`StreamKeyFn`); background e popup a injetam, então badge e popup continuam iguais no `local`. Guardas novas: regras `no-core-to-youtube` e `no-virtual-stream-key-outside-ui` no dependency-cruiser, varredura de `googlevideo` no core, `flavor-guard` com `FORBIDDEN_YOUTUBE_IN_PUBLIC` e teste sobre os dois builds; `pnpm typecheck` roda `typecheck:public` e `typecheck:local`. Publicado em `v0.1.0-rc.12`.
 
 ### Como foi feito
-<!-- decisões de implementação, módulos/arquivos principais, desvios e emendas (com versão), dívidas assumidas -->
+Padrão do `virtual:aes128` (`scripts/build/stream-key-plugin.ts`, alias do Vitest, exceção no `not-to-unresolvable`). O marcador `VD_YOUTUBE_LOCAL_ONLY` viaja junto da função para não ser removido pelo tree-shaking; `typecheck:local` usa `PREPARE_MODE=flavor-local` porque o `wxt prepare` 0.21.4 não aceita `--mode` (Emenda 2). Sem dependências novas. TDD: caracterização 6fe3b7f, scaffold 3d49524, red 892641c e c8ebd44, green cc0e286, correção do dado do UT-02 12179a5.
 
 ### Prova de Correção
-<!-- type fix: o teste de regressão falhou antes da correção (commit red + saída) e passa depois (commit green + execução). Outros tipos: "N/A". -->
+G1 em c8ebd44: 8 testes novos falhando pelo motivo certo (regra ainda no core, guardas inexistentes), com CH-01 passando. Depois da correção, todos passam (G2 @ 12179a5, G5 @ 81c56b3, `main` @ 9da29ac). O Reviewer conferiu o bundle `public` sem `googlevideo` nem o marcador, inclusive no chunk do popup, e o `flavor-guard` reprovando o build `local`.
 
 ### Verificação
-<!-- Uma linha por teste do plano (todos os IDs da seção 7). Resultado: PASS. Evidência: execução de CI, commit ou relatório. -->
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| CH-01 | master googlevideo + `itag/313` viram um cartão com `streamKey` injetado | PASS | `pnpm test` 696 passed @ 9da29ac |
+| UT-01 | `groupCandidates` com `streamKey` junta e chama a função injetada | PASS | `pnpm test` 696 passed @ 9da29ac |
+| UT-02 | sem `streamKey`, agrupamento só por caminho, sem exceção | PASS | `pnpm test` 696 passed @ 9da29ac |
+| UT-03 | `streamKey` extrai o `id` de googlevideo e ignora o resto | PASS | `pnpm test` 696 passed @ 9da29ac |
+| UT-04 | core sem `googlevideo`; `no-core-to-youtube` reprova import | PASS | `pnpm test` 696 passed @ 9da29ac |
+| UT-05 | `flavor-guard` reprova dist public com `googlevideo` ou marcador | PASS | `pnpm test` 696 passed @ 9da29ac |
+| IT-01 | build real: `public` sem `googlevideo`/marcador; `local` com o marcador | PASS | `pnpm test:integration` 361 passed @ 9da29ac |
+| IT-02 | background com `streamKey` injetado: badge "1" para master + itag | PASS | `pnpm test:integration` 361 passed @ 9da29ac |
+| IT-03 | `pnpm typecheck` roda os dois flavors e reprova tipo errado de `virtual:stream-key` | PASS | `pnpm test` 696 passed @ 9da29ac |
+| E2E-01 | jornada `hls-youtube` passa nos dois flavors | PASS | G6 smoke `pnpm test:e2e` 86 passed @ 9da29ac; CI release v0.1.0-rc.12 job smoke ✓ |
 
 ### Definição de Pronto
-- [ ] Todos os testes do plano passando e listados na Verificação
-- [ ] Todo comportamento do Mapa de Comportamentos coberto e verificado
-- [ ] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
-- [ ] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
-- [ ] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
-- [ ] Observabilidade e rollback prontos conforme o Plano de Rollout
-- [ ] Documentação raiz e CHANGELOG atualizados (G7)
-- [ ] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
-- [ ] Pendências registradas como novas specs (ou nenhuma)
+- [x] Todos os testes do plano passando e listados na Verificação
+- [x] Todo comportamento do Mapa de Comportamentos coberto e verificado
+- [x] Suíte completa, arquitetura e CI verdes no resultado integrado (G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão arquitetural existente mantido, ou desvio coberto por ADR aprovado
+- [x] Requisitos não-funcionais medidos com evidência (ou N/A justificado)
+- [x] Disponível no ambiente-alvo via pipeline, com smoke/E2E passando no ambiente (G6)
+- [x] Observabilidade e rollback prontos conforme o Plano de Rollout
+- [x] Documentação raiz e CHANGELOG atualizados (G7)
+- [x] Guia de jornadas e mapa do sistema atualizados quando a entrega muda uma jornada ou um componente (G7)
+- [x] Pendências registradas como novas specs (ou nenhuma)
 
 ### Deploy
-<!-- ambiente(s), versão/tag, data, estratégia, estado da feature flag, execução do pipeline -->
+`v0.1.0-rc.12` pelo `release.yml` (run 49861472218): verify-version, build, flavor-guard, smoke e GitHub prerelease ✓ (zips `public` e `local`). O job `webstore` (STAGED_PUBLISH) aguarda a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-16: 86 passed (G6).
 
 ### Pendências
-<!-- specs criadas para o que ficou de fora, ou "Nenhuma" -->
+- SPEC-0031 (proposta) — o `typecheck:local` ainda não acha nada a mais que o `public` (`.wxt` idêntico nos dois); o IT-03 prova que o `local` rodou só pelo eco do pnpm e falha com `pnpm -s test`; a docstring do IT-03 está desatualizada.
+- Minors aceitos do G4: não há regra contra importar `src/youtube` direto de fora do módulo virtual (o IT-01 e o `flavor-guard` pegam no build); se o `tsc` falhar dentro do `typecheck:local`, o `.wxt` fica no estado `local` até o próximo `prepare` (hoje idêntico).
 
 ## 15. Emendas
 <!-- Mudança em spec aprovada: uma linha por emenda. Mudou o contrato? Incremente `contract_version` e rode `spec_graph.py impacted SPEC-0027`. -->
