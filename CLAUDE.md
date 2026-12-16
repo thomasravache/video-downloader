@@ -6,7 +6,7 @@
 
 - `pnpm install` · `pnpm dev` · `pnpm build` (gera `.output/chrome-mv3-{public,local}`)
 - `pnpm lint && pnpm format:check && pnpm typecheck` (gate de qualidade)
-- `pnpm test` · `pnpm test:integration` · `pnpm test:e2e [--flavor public|local]` · `pnpm arch` · `pnpm coverage`
+- `pnpm test` · `pnpm test:integration` · `pnpm test:e2e [arquivo] [--flavor public|local]` · `pnpm arch` · `pnpm coverage`
 
 ## Convenções
 

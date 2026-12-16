@@ -62,18 +62,18 @@ Conforme o [ADR-0015](docs/adr/ADR-0015-hls-com-criptografia-aes-128-por-chave-d
 
 ## Scripts
 
-| Script                                        | O que faz                                             |
-| --------------------------------------------- | ----------------------------------------------------- |
-| `pnpm dev`                                    | Desenvolvimento (flavor local) com recarga automática |
-| `pnpm build` / `build:public` / `build:local` | Build de produção dos flavors                         |
-| `pnpm lint`                                   | ESLint (typescript-eslint strict)                     |
-| `pnpm format:check`                           | Prettier em modo verificação                          |
-| `pnpm typecheck`                              | `tsc --noEmit` (strict)                               |
-| `pnpm test`                                   | Testes unitários e de tooling (Vitest)                |
-| `pnpm test:integration`                       | Testes de integração (Vitest + fake do browser)       |
-| `pnpm test:e2e [--flavor public\|local]`      | E2E com a extensão carregada (Playwright)             |
-| `pnpm arch`                                   | Regras de arquitetura (dependency-cruiser)            |
-| `pnpm coverage`                               | Cobertura (Vitest + lcov)                             |
+| Script                                             | O que faz                                                        |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                                         | Desenvolvimento (flavor local) com recarga automática            |
+| `pnpm build` / `build:public` / `build:local`      | Build de produção dos flavors                                    |
+| `pnpm lint`                                        | ESLint (typescript-eslint strict)                                |
+| `pnpm format:check`                                | Prettier em modo verificação                                     |
+| `pnpm typecheck`                                   | `tsc --noEmit` (strict)                                          |
+| `pnpm test`                                        | Testes unitários e de tooling (Vitest)                           |
+| `pnpm test:integration`                            | Testes de integração (Vitest + fake do browser)                  |
+| `pnpm test:e2e [arquivo] [--flavor public\|local]` | E2E com a extensão carregada (Playwright); com `arquivo`, só ele |
+| `pnpm arch`                                        | Regras de arquitetura (dependency-cruiser)                       |
+| `pnpm coverage`                                    | Cobertura (Vitest + lcov)                                        |
 
 A CI (GitHub Actions) roda qualidade, build dos dois flavors, testes, arquitetura, E2E, varredura de segredos e CodeQL em todo PR.
 

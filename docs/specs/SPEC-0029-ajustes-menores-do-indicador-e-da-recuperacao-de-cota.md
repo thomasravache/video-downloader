@@ -61,9 +61,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 - [x] Green: limpar `candidateTabs` da aba na troca de documento
 - [x] Validar: build + suíte completa + arquitetura (G2/G3)
 - [x] Review independente (G4)
-- [ ] Integração + CI verde (G5) e aprovação (H2)
-- [ ] Deploy via pipeline com smoke/E2E no ambiente (G6)
-- [ ] Relatório de Entrega, docs raiz e CHANGELOG (G7)
+- [x] Integração + CI verde (G5) e aprovação (H2)
+- [x] Deploy via pipeline com smoke/E2E no ambiente (G6)
+- [x] Relatório de Entrega, docs raiz e CHANGELOG (G7)
 
 ## 8. Registro de Gates
 <!-- Status: PENDING | PASS | FAIL | N/A. PASS e N/A exigem evidência. -->
@@ -76,7 +76,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G4 Review | PASS | verify G1+G4: PASS; revisão: Reviewer independente: APPROVED @ 49c5fb0, 0 blocker/0 major; mutações confirmam que UT-01 e IT-01 guardam m1 e m2; 1 minor: detect em andamento na troca de documento pode recolocar entradas em candidateTabs — limitação aceita, registrada no Relatório — 49c5fb0 | 2026-12-11 |
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 479 ms); test exit 0 (Duration  120.98s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  7.11s (tests 66%, transform 17%, import 13%, setup 3%, worker 1%)); test_e2e exit 0 (86 passed (1.6m)); arch_test exit 0 (✔ no dependency violations found (70 modules, 150 dependencies cruised)); security_scan exit 0 ([90m7:15PM[0m [32mINF[0m [1mno leaks found[0m) — 999fed5 | 2026-12-11 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (script de merge, 2026-12-12/16); PR #50 mergeado com CI verde @ 2161f2d | 2026-12-16 |
-| G6 Deploy | PENDING | | |
+| G6 Deploy | PASS | smoke_test exit 0 (86 passed (1.7m)); nota: release v0.1.0-rc.12 (run 49861472218): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 9da29ac (árvore suja) | 2026-12-16 |
 | G7 Pronto & Docs | PENDING | | |
 
 ### Histórico de reprovações
@@ -92,28 +92,34 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 <!-- Preenchido no CLOSE (G7). Para status implemented o validate exige tudo preenchido, todo teste do plano com PASS + evidência e a Definição de Pronto marcada. -->
 
 ### O que foi entregue
+Os dois achados `minor` da revisão da SPEC-0025: (m1) a recontagem do badge depois de resolver um master HLS que veio só da página ganhou teste; (m2) ao trocar de documento, a aba esquece os candidatos da página anterior no mapa `candidateTabs`, então uma análise de HLS antiga não atualiza mais o ícone e o mapa não cresce sem limite. Publicado em `v0.1.0-rc.12`.
 
 ### Como foi feito
+`entrypoints/background/index.ts`: helper `forgetCandidates(tabId)` extraído de `forgetTab` e chamado também no ramo de troca de documento (`main_frame` com `replacesDocument`), junto do `clearNetwork` e do reinício do indicador. `src/core/service.ts` não mudou (m1 era só cobertura). TDD: red c3fb565, green 6365530.
 
 ### Prova de Correção
-<!-- type fix: teste de regressão falhou antes (commit red + saída) e passa depois (commit green + execução). Outros tipos: "N/A". -->
+G1 (manual) em c3fb565: IT-01 falhando com "expected [ { tabId: 1, text: '' } ] to deeply equal []"; UT-01 é teste de cobertura e passa. O Reviewer desfez as duas correções e os dois testes reprovaram ("expected 2 to be 1" e a mesma falha do IT-01). Depois da correção, passam (G2 @ 6365530, G5 @ 999fed5, `main` @ 9da29ac).
 
 ### Verificação
 | Teste | Comportamento | Resultado | Evidência |
 |---|---|---|---|
+| UT-01 | master HLS só do DOM resolvido: badge continua igual ao popup depois da variante aparecer na rede | PASS | `pnpm test` 696 passed @ 9da29ac |
+| IT-01 | depois da troca de documento, `resolveHls` de candidato antigo não chama `action` para a aba | PASS | `pnpm test:integration` 361 passed @ 9da29ac |
 
 ### Definição de Pronto
-- [ ] Teste de regressão falhou antes e passa depois da correção
-- [ ] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
-- [ ] Review independente sem achados blocker/major (G4)
-- [ ] Padrão existente mantido
-- [ ] Disponível no ambiente-alvo via pipeline (G6)
-- [ ] Documentação/CHANGELOG atualizados quando aplicável (G7)
-- [ ] Outras ocorrências registradas como novas specs (ou nenhuma)
+- [x] Teste de regressão falhou antes e passa depois da correção
+- [x] Suíte completa, arquitetura e CI verdes (G2, G3, G5)
+- [x] Review independente sem achados blocker/major (G4)
+- [x] Padrão existente mantido
+- [x] Disponível no ambiente-alvo via pipeline (G6)
+- [x] Documentação/CHANGELOG atualizados quando aplicável (G7)
+- [x] Outras ocorrências registradas como novas specs (ou nenhuma)
 
 ### Deploy
+`v0.1.0-rc.12` pelo `release.yml` (run 49861472218): verify-version, build, flavor-guard, smoke e GitHub prerelease ✓ (zips `public` e `local`). O job `webstore` (STAGED_PUBLISH) aguarda a aprovação do environment `webstore`, decisão do dono. Smoke/E2E repetido na `main` integrada em 2026-12-16: 86 passed (G6).
 
 ### Pendências
+- Minor aceito do G4: se um `detect` ainda estiver rodando quando a página troca, ele pode recolocar entradas da página anterior no `candidateTabs`. O efeito é inofensivo (a contagem é recalculada pelo estado atual). Fica registrado aqui, sem spec.
 
 ## 11. Emendas
 <!-- Mudança em spec aprovada: uma linha por emenda, aprovada pelo humano. -->
