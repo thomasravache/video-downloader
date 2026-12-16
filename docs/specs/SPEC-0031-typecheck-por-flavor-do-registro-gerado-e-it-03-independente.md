@@ -4,7 +4,7 @@ title: Typecheck por flavor do registro gerado e IT-03 independente do eco do pn
 tier: lite
 type: fix
 user_facing: false
-status: approved
+status: implemented
 created: 2026-12-16
 parent:
 depends_on: []
@@ -74,7 +74,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | G5 Integração & CI | PASS | build exit 0 (✔ Finished in 696 ms); test exit 0 (Duration  196.27s (tests 97%, import 2%, transform 1%)); test_integration exit 0 (Duration  9.06s (tests 63%, transform 19%, import 14%, setup 4%, worker 1%)); test_e2e exit 0 (86 passed (2.1m)); arch_test exit 0 (✔ no dependency violations found (71 modules, 152 dependencies cruised)); security_scan exit 0 ([90m4:53PM[0m [32mINF[0m [1mno leaks found[0m) — ea067f7 (árvore suja) | 2026-12-16 |
 | H2 Integração aprovada | PASS | aprovado por thomas — h2_policy auto-on-green (2026-10-02) e merge feito pelo Thomas (2026-12-16); PR #55 mergeado com CI verde @ 5715f29 | 2026-12-16 |
 | G6 Deploy | PASS | smoke_test exit 0 (86 passed (2.1m)); nota: release v0.1.0-rc.13 (run 49900431999): verify-version, build, flavor-guard, smoke e github-release ✓; pré-release com os zips public e local; webstore aguardando aprovação do Thomas no environment — 252a10f | 2026-12-16 |
-| G7 Pronto & Docs | PENDING | | |
+| G7 Pronto & Docs | PASS | Relatório de Entrega e Definição de Pronto: ok — 2220409 | 2026-12-16 |
 
 ### Histórico de reprovações
 - G1 FAIL 2026-12-16 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0031:IT-03 — 78434ea
