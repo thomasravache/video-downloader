@@ -45,9 +45,9 @@ NÃO muda: o comportamento dos builds e do agrupamento; os nomes dos scripts.
 
 ## 4. Plano de Testes (TDD)
 <!-- Mínimo: um teste de regressão que reproduz o problema e FALHA antes da correção, no nível em que o defeito aparece (IT para fronteiras de I/O, E2E para jornadas de usuário). Código sem cobertura: primeiro CH-xx fixando o comportamento atual. Tag no código: `SPEC-0031:<ID>`. Modo privado: sem tag no código; aponte o teste no fim da linha com `→ caminho::nome` (ex.: `→ tests/test_soma.py::test_soma`). Categoria sem teste: "N/A — motivo" SEM ID. -->
-- Caracterização: N/A — o IT-03 da SPEC-0027 já fixa o comportamento atual.
+- Caracterização: N/A — o teste de typecheck dos dois flavors da SPEC-0027 já fixa o comportamento atual.
 - **UT-01** — Dados providers `public` e `local`, o gerador do registro tipado do flavor `public` importa só os `public` e o do `local` importa todos, com `generic` por último e `providers: Provider[]` (mesma seleção de `generateRegistrySource`).
-- **IT-01** — Com um provider temporário só `local` cujo default export não é `Provider`, `pnpm typecheck:local` falha citando `.wxt/providers-registry.ts` e `pnpm typecheck:public` passa; vale com `pnpm -s` (substitui a prova pelo eco no SPEC-0027:IT-03).
+- **IT-01** — Com um provider temporário só `local` cujo default export não é `Provider`, `pnpm typecheck:local` falha citando `.wxt/providers-registry.ts` e `pnpm typecheck:public` passa; vale com `pnpm -s` (substitui a prova pelo eco no teste de typecheck da SPEC-0027).
 
 ## 5. Questões em Aberto
 <!-- Dúvidas que impedem fechar a spec, respondidas ANTES do H1. Aberta: `- [ ] pergunta (quem responde)`. Respondida: `- [x] pergunta — resposta (quem, data)`. Com alguma aberta o G0 reprova. Sem dúvidas: escreva "Nenhuma". Dúvida que surge depois da aprovação vira impedimento (seção Registro de Impedimentos). -->
@@ -67,7 +67,7 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | Gate | Status | Evidência | Data |
 |---|---|---|---|
 | G0 Spec | PASS | validate: 0 erro(s) — 0f75acd (árvore suja) | 2026-12-16 |
-| G1 Red | PENDING | | |
+| G1 Red | FAIL | verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0031:IT-03 — 78434ea | 2026-12-16 |
 | G2 Green | PENDING | | |
 | G3 Arquitetura | PENDING | | |
 | G4 Review | PENDING | | |
@@ -75,6 +75,9 @@ Registrada no frontmatter (`approved_by`, `approved_at`) somente depois que o hu
 | H2 Integração aprovada | PENDING | | |
 | G6 Deploy | PENDING | | |
 | G7 Pronto & Docs | PENDING | | |
+
+### Histórico de reprovações
+- G1 FAIL 2026-12-16 — verify G1: FAIL — testes do plano sem tag no código versionado: SPEC-0031:IT-03 — 78434ea
 
 ## 9. Registro de Impedimentos
 <!-- Toda parada é registrada pelo Architect com `spec_graph.py impede` e fechada com `resolve` — não edite à mão. Tipos: spec (spec errada/incompleta → resolve com Emenda) | decisão (só o humano decide → resposta ou ADR) | trabalho (falta algo que exige código → SPEC-NNNN nova) | externo (acesso, ambiente, terceiro → ação tomada) | falha (3 FAILs seguidos no mesmo gate → diagnóstico e decisão). Com impedimento aberto a spec aparece como parada no INDEX e não pode ser fechada. -->
