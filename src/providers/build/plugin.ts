@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { validateProviderManifest } from '../../core/contracts';
 import type { Flavor } from '../../core/contracts';
-import { generateRegistrySource } from './generate';
+import { generateRegistrySource, generateTypedRegistrySource } from './generate';
 import type { ProviderEntry } from './generate';
 
 export const VIRTUAL_ID = 'virtual:providers';
@@ -89,4 +89,23 @@ export function writeRegistryModule(options: DiscoverOptions & { flavor: Flavor 
     writeFileSync(file, source);
   }
   return file;
+}
+
+/** Nome do registro tipado em `.wxt/` (SPEC-0031). */
+export const TYPED_REGISTRY_FILE = 'providers-registry.ts';
+
+/**
+ * Entrada do hook `prepare:types` do WXT: `.wxt/providers-registry.ts` com os providers do flavor
+ * tipados como `Provider[]`, lido pelo `tsc` (tsconfig.json). O WXT só grava quando o conteúdo muda.
+ * Nenhum código o importa, então não entra em bundle (o build usa `virtual:providers`).
+ */
+export function typedRegistryEntry(options: DiscoverOptions & { flavor: Flavor; wxtDir: string }): {
+  path: string;
+  text: string;
+} {
+  const outFile = join(options.wxtDir, TYPED_REGISTRY_FILE);
+  return {
+    path: TYPED_REGISTRY_FILE,
+    text: generateTypedRegistrySource(discoverProviders(options), options.flavor, outFile),
+  };
 }

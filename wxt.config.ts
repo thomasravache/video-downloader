@@ -2,7 +2,11 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'wxt';
-import { providersPlugin, writeRegistryModule } from './src/providers/build/plugin';
+import {
+  providersPlugin,
+  typedRegistryEntry,
+  writeRegistryModule,
+} from './src/providers/build/plugin';
 import {
   aes128Plugin,
   writeAes128PolicyModule,
@@ -229,6 +233,15 @@ export default defineConfig({
     ],
   }),
   hooks: {
+    // SPEC-0031: `.wxt/providers-registry.ts` com o registro do flavor, tipado, para o `tsc`.
+    'prepare:types': (wxt, entries) => {
+      entries.push(
+        typedRegistryEntry({
+          ...registryOptions(flavorFromEnv(wxt.config.mode)),
+          wxtDir: wxt.config.wxtDir,
+        }),
+      );
+    },
     // O WXT sobrescreve `action.default_title` com o `<title>` do popup (não traduzido): o `ACTION`
     // volta por cima (SPEC-0025 I5).
     'build:manifestGenerated': (_wxt, manifest) => {
