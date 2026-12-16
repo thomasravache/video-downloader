@@ -4,8 +4,8 @@
 
 ## Saúde
 
-- Validação (G0): **2 erro(s), 25 aviso(s)** — rode `spec_graph.py validate`
-- Specs: proposed 2, implemented 26
+- Validação (G0): **2 erro(s), 27 aviso(s)** — rode `spec_graph.py validate`
+- Specs: proposed 1, approved 1, implemented 26
 - Impedimentos: **0 aberto(s)**, 10 resolvido(s)
 
 ## Cobertura de Pilares
@@ -39,12 +39,12 @@ Perfil: **padrao**
 
 **Em andamento:** —  
 **Paradas por impedimento:** —  
-**Próximo lote:** —
+**Próximo lote:** SPEC-0031
 
 | Onda | Spec | Título | Tier/Tam. | Status | Prontidão | Observação |
 |---|---|---|---|---|---|---|
-| 1 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) |  |
-| 2 | SPEC-0031 | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite/S | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: arquivos em comum com SPEC-0028 |
+| 1 | SPEC-0031 | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite/S | approved | ✅ pronta |  |
+| 2 | SPEC-0028 | Alinhar o visual do popup ao mockup do Stitch | full/M | proposed | ⏳ aguardando aprovação (H1) | saiu da onda 1: touches vazio, não roda em paralelo |
 
 ## Épicos
 
@@ -61,7 +61,7 @@ Seta contínua: depende da implementação. Seta tracejada: consome contrato.
 ```mermaid
 flowchart LR
   S0028["SPEC-0028<br/>Alinhar o visual do popup ao mockup do …"]:::proposed
-  S0031["SPEC-0031<br/>Typecheck por flavor do registro gerado…"]:::proposed
+  S0031["SPEC-0031<br/>Typecheck por flavor do registro gerado…"]:::approved
   classDef proposed fill:#fef3c7,stroke:#d97706,color:#111
   classDef approved fill:#dbeafe,stroke:#2563eb,color:#111
   classDef inprogress fill:#ede9fe,stroke:#7c3aed,color:#111
@@ -103,7 +103,7 @@ flowchart LR
 | [SPEC-0028](SPEC-0028-alinhar-o-visual-do-popup-ao-mockup-do-stitch.md) | Alinhar o visual do popup ao mockup do Stitch | full | feature | proposed | 2026-12-09 | — | — | — |
 | [SPEC-0029](SPEC-0029-ajustes-menores-do-indicador-e-da-recuperacao-de-cota.md) | Ajustes menores do indicador e da recuperação de cota | lite | fix | implemented | 2026-12-11 | — | — | — |
 | [SPEC-0030](SPEC-0030-rodar-um-arquivo-e2e-com-flavor.md) | Rodar um arquivo E2E com --flavor | lite | fix | implemented | 2026-12-11 | — | — | — |
-| [SPEC-0031](SPEC-0031-typecheck-por-flavor-do-registro-gerado-e-it-03-independente.md) | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite | fix | proposed | 2026-12-16 | — | — | — |
+| [SPEC-0031](SPEC-0031-typecheck-por-flavor-do-registro-gerado-e-it-03-independente.md) | Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm | lite | fix | approved | 2026-12-16 | — | — | — |
 
 ## ADRs
 

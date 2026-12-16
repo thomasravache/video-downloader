@@ -4,7 +4,7 @@ title: Typecheck por flavor do registro gerado e IT-03 independente do eco do pn
 tier: lite
 type: fix
 user_facing: false
-status: proposed
+status: approved
 created: 2026-12-16
 parent:
 depends_on: []
@@ -13,8 +13,8 @@ touches: [package.json, wxt.config.ts, tsconfig.json, scripts/build/**, src/prov
 adrs: []
 external: []
 size: S
-approved_by:
-approved_at:
+approved_by: thomas
+approved_at: 2026-12-16
 ---
 
 # SPEC-0031 — Typecheck por flavor do registro gerado e IT-03 independente do eco do pnpm
